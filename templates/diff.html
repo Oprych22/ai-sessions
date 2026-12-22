@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en" data-theme="{{ theme }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Changes: {{ s.title }}</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Reddit+Sans:wght@400;500;600;700&family=Sometype+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --page:#EEF0EC; --row:#FFFFFF; --row-ended:#F6F7F4; --ink:#1F2422; --muted:#5F6866; --rule:#D5DAD4; --rule-strong:#B9C0BB;
+  --brass:#8C7A4E; --lamp-shell:#4C84B8; --primary:#2F3836; --primary-ink:#FFFFFF; --end:#A8423C;
+  --add-bg:#E8F3EA; --add-ink:#1F5A35; --del-bg:#F8E9E7; --del-ink:#8A3029; --hunk-bg:#E6EBF1; --hunk-ink:#3C5F86;
+  --mono:"Sometype Mono",ui-monospace,"DejaVu Sans Mono",monospace; --sans:"Reddit Sans",system-ui,sans-serif;
+  --gutter:16px;
+}
+[data-theme=dark]{  /* the workspace's dark greys, for the side panel */
+  --page:#24282A; --row:#1E2224; --row-ended:#1E2224; --ink:#E7E9E6; --muted:#A3ABAB; --rule:#3A4043; --rule-strong:#4A5155;
+  --brass:#C9B27A; --lamp-shell:#78ABDA; --primary:#E7E9E6; --primary-ink:#1A1D1F; --end:#F0786E;
+  --add-bg:#1E3527; --add-ink:#A5DDB5; --del-bg:#42262A; --del-ink:#F3B5AE; --hunk-bg:#26323E; --hunk-ink:#A9C8E6;
+  color-scheme:dark;
+}
+.embed{--gutter:12px}
+.embed .who h2{display:none}
+.embed .who{margin-top:12px}
+*{box-sizing:border-box}
+html{background:var(--page)}
+body{margin:0;font:15px/1.45 var(--sans);color:var(--ink);background:var(--page);min-height:100vh}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 var(--gutter) 60px}
+header.plate{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px 28px;padding:22px 0 14px;border-bottom:1px solid var(--rule-strong)}
+header h1{font:600 20px/1.2 var(--sans);margin:0}
+header h1 small{font:500 13px var(--mono);color:var(--muted);margin-left:10px}
+nav.pages{display:flex;flex-wrap:wrap;gap:4px;font:500 13px var(--mono)}
+nav.pages a{padding:5px 9px;border:1px solid var(--rule-strong);border-radius:4px;text-decoration:none;color:var(--muted);background:var(--row)}
+.who{margin:18px 0 0}
+.who h2{font:600 18px/1.3 var(--sans);margin:0;overflow-wrap:anywhere}
+.facts{display:flex;flex-wrap:wrap;gap:2px 0;margin:6px 0 0;padding:0;list-style:none;font-size:13px;color:var(--muted)}
+.facts li+li::before{content:"\00b7";margin:0 7px;color:var(--rule-strong)}
+.facts code{font:500 12px var(--mono);color:var(--ink);overflow-wrap:anywhere}
+.notice{margin:14px 0 0;padding:10px 12px;background:var(--row);border:1px solid var(--rule-strong);border-left:4px solid var(--brass);border-radius:4px;font-size:14px;overflow-wrap:anywhere}
+.notice.warn{border-left-color:var(--end)}
+section.part{margin-top:26px}
+section.part h3{display:flex;align-items:center;gap:12px;margin:0 0 10px;font:500 12px/1 var(--mono);letter-spacing:.06em;color:var(--muted)}
+section.part h3::after{content:"";flex:1;height:1px;background:var(--rule)}
+.empty{color:var(--muted);font-size:14px;margin:0}
+.files{margin:0 0 12px;padding:0;list-style:none;font:500 12.5px var(--mono)}
+.files li{display:flex;gap:10px;padding:2px 0;min-width:0}
+.files a{overflow-wrap:anywhere;min-width:0}
+.files .n{margin-left:auto;white-space:nowrap;color:var(--muted)}
+.files .n b{font-weight:500}
+.files .n .a{color:var(--add-ink)} .files .n .d{color:var(--del-ink)}
+.file{background:var(--row);border:1px solid var(--rule);border-radius:4px;margin:0 0 8px;min-width:0}
+.file>h4{margin:0;padding:8px 12px;font:600 12.5px/1.35 var(--mono);border-bottom:1px solid var(--rule);overflow-wrap:anywhere}
+.file>h4 small{font-weight:400;color:var(--muted)}
+.file .note{margin:0;padding:8px 12px;font-size:13px;color:var(--muted)}
+pre.diff{margin:0;overflow-x:auto;font:12.5px/1.5 var(--mono);tab-size:4;-webkit-overflow-scrolling:touch}
+pre.diff span{display:block;padding:0 12px;white-space:pre;min-width:max-content}
+pre.diff .add{background:var(--add-bg);color:var(--add-ink)}
+pre.diff .del{background:var(--del-bg);color:var(--del-ink)}
+pre.diff .hunk{background:var(--hunk-bg);color:var(--hunk-ink)}
+details.commit{background:var(--row);border:1px solid var(--rule);border-radius:4px;margin:0 0 6px}
+details.commit>summary{cursor:pointer;padding:9px 12px;display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;min-width:0}
+details.commit>summary .subj{font-weight:600;overflow-wrap:anywhere;min-width:0}
+details.commit>summary .when,details.commit>summary code{font:500 12px var(--mono);color:var(--muted)}
+details.commit .body{padding:0 8px 8px}
+.untracked{margin:0;padding:0;list-style:none;font:500 12.5px var(--mono)}
+.untracked li{overflow-wrap:anywhere;padding:2px 0}
+a:focus-visible,summary:focus-visible{outline:3px solid var(--lamp-shell);outline-offset:2px}
+footer{margin-top:40px;font:12px var(--mono);color:var(--muted)}
+</style>
+</head>
+<body{% if embed %} class="embed"{% endif %}>
+<div class="wrap">
+{% if not embed %}<header class="plate">
+  <h1>Claude sessions <small>{{ hostname }}</small></h1>
+  <nav class="pages" aria-label="Pages"><a href="/">Sessions</a><a href="/board">Board</a><a href="/usage">Usage</a><a href="/status">Projects</a>{% if phone %}<a href="/phone">Phone</a>{% endif %}<a href="/paste">Paste</a></nav>
+</header>{% endif %}
+
+{% macro filediff(f, fid) -%}
+<article class="file" id="{{ fid }}">
+  <h4>{{ f.path }}{% if f.old_path %} <small>renamed from {{ f.old_path }}</small>{% endif %}{% if f.added or f.removed %} <small>+{{ f.added }} &minus;{{ f.removed }}</small>{% endif %}</h4>
+  {% if f.binary %}<p class="note">binary file changed</p>
+  {% elif f.lines %}<pre class="diff" tabindex="0">{% for kind, text in f.lines %}<span class="{{ kind }}">{{ '+' if kind == 'add' else '-' if kind == 'del' else ' ' if kind == 'ctx' else '' }}{{ text }}</span>{% endfor %}</pre>
+  {% else %}<p class="note">no line changes (mode or rename only)</p>{% endif %}
+</article>
+{%- endmacro %}
+
+{% macro filelist(files, prefix) -%}
+<ul class="files">{% for f in files %}<li><a href="#{{ prefix }}{{ loop.index }}">{{ f.path }}</a>{% if f.binary %}<span class="n">binary</span>{% elif f.added or f.removed %}<span class="n"><span class="a">+{{ f.added }}</span> <span class="d">&minus;{{ f.removed }}</span></span>{% endif %}</li>{% endfor %}</ul>
+{%- endmacro %}
+
+<div class="who">
+  <h2>{{ s.title }}</h2>
+  <ul class="facts">
+    <li>{{ 'live' if s.live else 'ended' }}</li>
+    {% if folder %}<li><code>{{ folder }}</code></li>{% endif %}
+    {% if c.ok and c.branch %}<li>branch <code>{{ c.branch }}</code></li>{% endif %}
+    {% if s.started %}<li>started {{ s.started | safe_when }}</li>{% endif %}
+    {% if c.ok %}
+      {% if c.uncommitted is not none %}<li>{{ c.uncommitted | length }} uncommitted file{{ '' if c.uncommitted | length == 1 else 's' }}</li>{% endif %}
+      {% if c.uncommitted is not none %}<li>{{ c.untracked | length + c.untracked_more }} untracked file{{ '' if c.untracked | length + c.untracked_more == 1 else 's' }}</li>{% endif %}
+      <li>{{ c.commits | length }} commit{{ '' if c.commits | length == 1 else 's' }} since start</li>
+    {% endif %}
+  </ul>
+</div>
+
+{% if not c.ok %}
+<p class="notice warn">No changes to show: {{ c.reason }}{% if folder %} ({{ folder }}){% endif %}.</p>
+{% else %}
+  {% if overlap %}<p class="notice">This may include other sessions' work. {{ overlap | length }} other session{{ ' was' if overlap | length == 1 else 's were' }} active in this folder at the same time: {{ overlap | join('; ') }}.</p>{% endif %}
+  {% if c.truncated %}<p class="notice">Page limit reached: later files and commits are listed without their diffs.</p>{% endif %}
+
+  {% if c.uncommitted is not none %}
+  <section class="part" id="uncommitted">
+    <h3>Uncommitted</h3>
+    {% if c.uncommitted %}{{ filelist(c.uncommitted, 'u') }}{% for f in c.uncommitted %}{{ filediff(f, 'u' ~ loop.index) }}{% endfor %}
+    {% else %}<p class="empty">No uncommitted edits to tracked files.</p>{% endif %}
+  </section>
+  <section class="part" id="untracked">
+    <h3>Untracked</h3>
+    {% if c.untracked %}
+    {% for u in c.untracked %}{% if u.lines is none %}<ul class="untracked"><li>{{ u.path }}</li></ul>{% else %}<article class="file" id="n{{ loop.index }}">
+      <h4>{{ u.path }} <small>new file, +{{ u.lines | length }}</small></h4>
+      {% if u.lines %}<pre class="diff" tabindex="0">{% for t in u.lines %}<span class="add">+{{ t }}</span>{% endfor %}</pre>{% else %}<p class="note">empty file</p>{% endif %}
+    </article>{% endif %}{% endfor %}
+    {% else %}<p class="empty">No untracked files.</p>{% endif %}
+    {% if c.untracked_more %}<p class="empty">and {{ c.untracked_more }} more untracked file{{ '' if c.untracked_more == 1 else 's' }}</p>{% endif %}
+  </section>
+  {% endif %}
+
+  <section class="part" id="commits">
+    <h3>Commits since start, newest first</h3>
+    {% for m in c.commits %}
+    {% set ci = loop.index %}
+    <details class="commit" id="c{{ ci }}">
+      <summary><span class="subj">{{ m.subject }}</span><code>{{ m.sha[:8] }}</code><span class="when">{{ m.when | safe_when }}</span></summary>
+      <div class="body">
+      {% if m.files %}{{ filelist(m.files, 'c' ~ ci ~ '-') }}{% for f in m.files %}{{ filediff(f, 'c' ~ ci ~ '-' ~ loop.index) }}{% endfor %}
+      {% elif c.truncated %}<p class="empty">diff not loaded (page limit reached)</p>
+      {% else %}<p class="empty">no file changes in this commit</p>{% endif %}
+      </div>
+    </details>
+    {% else %}<p class="empty">No commits in this session's time span.</p>{% endfor %}
+  </section>
+{% endif %}
+{% if not embed %}<footer>Read from git in the session's folder. Nothing is changed.</footer>{% endif %}
+</div>
+</body>
+</html>

@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude sessions on {{ hostname }}</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Reddit+Sans:wght@400;500;600;700&family=Sometype+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --page:#EEF0EC; --row:#FFFFFF; --row-ended:#F6F7F4; --ink:#1F2422; --muted:#5F6866; --rule:#D5DAD4; --rule-strong:#B9C0BB;
+  --brass:#8C7A4E;
+  --lamp-work:#E09B2D; --lamp-wait:#4F9E68; --lamp-shell:#4C84B8; --lamp-off:#C3C8C4; --lamp-ring:#9AA19D;
+  --primary:#2F3836; --primary-ink:#FFFFFF; --end:#A8423C; --lamp-need:#A8423C;
+  --mono:"Sometype Mono",ui-monospace,"DejaVu Sans Mono",monospace; --sans:"Reddit Sans",system-ui,sans-serif;
+  --gutter:16px;
+}
+*{box-sizing:border-box}
+html{background:var(--page)}
+body{margin:0;font:15px/1.45 var(--sans);color:var(--ink);background:var(--page);min-height:100vh}
+a{color:inherit}
+button,input,select{font:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 var(--gutter) 60px}
+header.plate{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px 28px;padding:22px 0 14px;border-bottom:1px solid var(--rule-strong)}
+header h1{font:600 20px/1.2 var(--sans);margin:0}
+header h1 small{font:500 13px var(--mono);color:var(--muted);margin-left:10px}
+nav.pages{display:flex;flex-wrap:wrap;gap:4px;font:500 13px var(--mono)}
+nav.pages a{padding:5px 9px;border:1px solid var(--rule-strong);border-radius:4px;text-decoration:none;color:var(--muted);background:var(--row)}
+nav.pages a[aria-current]{color:var(--primary-ink);background:var(--primary);border-color:var(--primary)}
+.tally{display:flex;gap:18px;font:500 13px var(--mono);color:var(--muted);margin-left:auto}
+.stats{display:block;overflow:hidden;margin:7px 0 0;padding:0}
+.stats .in{display:flex;flex-wrap:wrap;gap:4px 0;margin-left:-11px}
+.stats .in>div{display:flex;flex-direction:column;padding:0 12px 0 10px;border-left:1px solid var(--rule);min-width:0}
+.stats dd{margin:0;font-weight:600;font-size:13px;line-height:1.2;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.stats dd small{font-weight:500;font-size:11px;color:var(--muted);margin-left:4px}
+.stats dd small.warn{color:var(--end)}
+.stats dt{margin:1px 0 0;font:500 10.5px var(--mono);color:var(--muted);white-space:nowrap}
+.stats a{text-decoration:none;color:inherit}
+.stats a:hover dd{text-decoration:underline;text-decoration-color:var(--rule-strong);text-underline-offset:3px}
+.line.off .stats dd{font-size:12px;font-weight:500}
+.line.off .stats{margin-top:5px}
+.tally b{color:var(--ink);font-weight:600}
+.tally .lamp{margin-right:6px;vertical-align:-1px;width:10px;height:10px}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:14px 0 6px}
+.controls input[type=search]{flex:1 1 220px;min-width:0;padding:8px 10px;border:1px solid var(--rule-strong);border-radius:4px;background:var(--row);color:var(--ink)}
+.controls input::placeholder{color:var(--muted)}
+.views{display:flex;gap:4px;font:500 13px var(--mono)}
+.views a{padding:7px 10px;border:1px solid var(--rule-strong);border-radius:4px;text-decoration:none;color:var(--muted);background:var(--row)}
+.views a[aria-current]{color:var(--primary-ink);background:var(--primary);border-color:var(--primary)}
+form.new{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-left:auto}
+form.new label{font:500 13px var(--mono);color:var(--muted)}
+form.new select,form.new input{padding:8px 10px;border:1px solid var(--rule-strong);border-radius:4px;background:var(--row);color:var(--ink);max-width:260px}
+form.new input{width:190px}
+form.new .mode{display:flex;gap:12px;border:0;padding:0;margin:0}
+form.new .mode label{display:flex;gap:5px;align-items:center;cursor:pointer}
+form.new .mode input{accent-color:var(--brass);margin:0;width:auto;flex:none;padding:0}
+form.new .fields{display:contents}
+form.new .fields[hidden]{display:none}
+form.new #about{width:260px}
+.notice{margin:12px 0 0;padding:10px 12px;background:var(--row);color:var(--ink);border:1px solid var(--rule-strong);border-left:4px solid var(--brass);border-radius:4px;font-size:14px}
+section.lines{margin-top:26px}
+section.lines h2{display:flex;align-items:center;gap:12px;margin:0 0 10px;font:500 12px/1 var(--mono);letter-spacing:.06em;color:var(--muted)}
+section.lines h2::after{content:"";flex:1;height:1px;background:var(--rule)}
+.line{display:grid;grid-template-columns:24px 112px minmax(0,1fr) auto;gap:0 14px;align-items:center;
+  background:var(--row);color:var(--ink);border:1px solid var(--rule);border-radius:4px;margin:0 0 5px;padding:9px 12px}
+.line.off{background:var(--row-ended);padding-top:7px;padding-bottom:7px}
+.line.off .what .title{font-size:14px;font-weight:500}
+.line.off .meta{font-size:12px}
+.line.hidden-row{opacity:.7}
+.lamp{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--lamp-off);box-shadow:inset 0 0 0 1px rgba(0,0,0,.12);flex:none}
+.lamp.busy{background:var(--lamp-work);animation:breathe 2.4s ease-in-out infinite}
+.lamp.idle{background:var(--lamp-wait)}
+.lamp.shell{background:var(--lamp-shell)}
+.lamp.needs{background:var(--lamp-need)}
+.meta .state.needs{color:var(--lamp-need);font-weight:600}
+.lamp.starting{background:var(--lamp-work);animation:blink 1.2s steps(2,start) infinite}
+@keyframes breathe{50%{opacity:.45}}
+@keyframes blink{50%{background:var(--lamp-off)}}
+@media (prefers-reduced-motion:reduce){.lamp.busy,.lamp.starting{animation:none}}
+.jack{font:600 13px/1.2 var(--mono);color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.jack.none{color:var(--muted);font-weight:400}
+.meta li.warn{color:var(--brass)}
+.jack .pin{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--brass);margin-right:6px;vertical-align:1px}
+.jack .pin.out{background:transparent;box-shadow:inset 0 0 0 1.5px var(--lamp-ring)}
+.what{min-width:0}
+.what .title{font-weight:600;font-size:15px;line-height:1.3;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.what .last{margin:1px 0 0;color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.what .last::before{content:"\201C"}
+.what .last::after{content:"\201D"}
+.meta{display:flex;flex-wrap:wrap;gap:2px 0;margin:4px 0 0;padding:0;list-style:none;font-size:13px;color:var(--muted)}
+.meta li+li::before{content:"\00b7";margin:0 7px;color:var(--rule-strong)}
+.meta .state{color:var(--ink)}
+.meta .state.due{color:var(--end)}
+.meta code{font:500 12px var(--mono);color:inherit}
+.acts{display:flex;gap:4px 12px;justify-content:flex-end;align-items:center;flex-wrap:wrap}
+.acts form{margin:0}
+.lnk{padding:4px 0;border:0;background:none;color:var(--muted);cursor:pointer;font-weight:500;font-size:13px;text-decoration:underline;text-decoration-color:var(--rule-strong);text-underline-offset:3px;white-space:nowrap;line-height:1.2;display:inline-block}
+.lnk:hover{color:var(--ink);text-decoration-color:var(--ink)}
+.pv summary{list-style:none}.pv summary::-webkit-details-marker{display:none}.pv summary::after{content:" \25BE"}
+.pv[open]{flex-basis:100%}.pv ul{list-style:none;margin:2px 0 4px;padding:0;font-size:13px;overflow-wrap:anywhere}
+.pv li{padding:2px 0}.pv li.off{color:var(--muted)}.pv li small{font:500 11px var(--mono);margin-left:6px}
+.lnk.danger{color:var(--end)}
+.lnk.danger:hover{color:#7E2E29;text-decoration-color:currentColor}
+.line.win{padding:7px 12px;align-items:center}
+.line.win .what .title{font-size:14px;font-weight:500}
+.btn{padding:7px 12px;border:1px solid var(--rule-strong);border-radius:4px;background:var(--row);color:var(--ink);cursor:pointer;font-weight:600;font-size:13px;text-decoration:none;white-space:nowrap;line-height:1.2;display:inline-block}
+.btn:hover{background:var(--page)}
+.btn.primary{background:var(--primary);color:var(--primary-ink);border-color:var(--primary)}
+.btn.primary:hover{background:#1F2624}
+.btn.danger{background:transparent;color:var(--end);border-color:var(--rule-strong)}
+.btn.danger:hover{border-color:var(--end);background:#FBF1F0}
+.btn:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--lamp-shell);outline-offset:2px}
+.empty{color:var(--muted);font-size:14px;padding:8px 0 0}
+.more{margin-top:8px}
+.line[hidden]{display:none}
+footer{margin-top:40px;font:12px var(--mono);color:var(--muted)}
+footer code{color:var(--ink)}
+@media (max-width:760px){
+  .line{grid-template-columns:24px minmax(0,1fr);gap:4px 10px;padding:10px}
+  .jack{grid-column:2}
+  .what{grid-column:1/-1}
+  .what .title,.what .last{white-space:normal}
+  .acts{grid-column:1/-1;justify-content:flex-start;margin-top:6px;flex-wrap:wrap;gap:6px 14px}
+  .tally{margin-left:0;width:100%;flex-wrap:wrap;gap:10px 16px}
+  .stats .in{margin-left:-9px}
+  .stats .in>div{padding:0 9px 0 8px}
+  .stats dd{font-size:12px}
+  form.new{margin-left:0;width:100%}
+  form.new select,form.new input{flex:1;max-width:none;width:auto}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="plate">
+  <h1>Claude sessions <small>{{ hostname }}</small></h1>
+  <nav class="pages" aria-label="Pages"><a href="/">Sessions</a><a href="/board" aria-current="page">Board</a><a href="/usage">Usage</a><a href="/status">Projects</a>{% if phone %}<a href="/phone">Phone</a>{% endif %}<a href="/paste">Paste</a></nav>
+  <div class="tally">
+    <span><span class="lamp busy"></span><b>{{ data.counts.working }}</b> working</span>
+    <span><span class="lamp idle"></span><b>{{ data.counts.waiting }}</b> waiting</span>
+    <span><span class="lamp"></span><b>{{ data.counts.ended }}</b> ended</span>
+    <span><b>{{ data.counts.windows }}</b> empty</span>{% if data.counts.stray %}<span><span class="lamp shell"></span><b>{{ data.counts.stray }}</b> unregistered</span>{% endif %}
+  </div>
+</header>
+{% include "_limits.html" %}
+
+<div class="controls">
+  <input type="search" id="q" placeholder="Filter by title, folder or window" autocomplete="off" aria-label="Filter sessions">
+  <nav class="views" aria-label="Which sessions to show">
+    <a href="/board?view=all" {% if view == 'all' %}aria-current="page"{% endif %}>all</a>
+    <a href="/board?view=live" {% if view == 'live' %}aria-current="page"{% endif %}>live</a>
+    <a href="/board?view=ended" {% if view == 'ended' %}aria-current="page"{% endif %}>ended</a>
+    <a href="/board?view=hidden" {% if view == 'hidden' %}aria-current="page"{% endif %}>hidden</a>
+  </nav>
+  <form class="new" method="post" action="/new">
+    <input type="hidden" name="back" value="/board?view={{ view }}">
+    <fieldset class="mode">
+      <label><input type="radio" name="mode" value="existing" checked> Existing project</label>
+      <label><input type="radio" name="mode" value="project"> New project</label>
+    </fieldset>
+    <span class="fields" data-mode="existing">
+      <select id="dir" name="dir" aria-label="Project folder">
+        {% for d in code_dirs %}<option value="{{ d }}">{{ d.replace(code_root ~ '/', '') }}</option>{% endfor %}
+      </select>
+      <label for="window">called</label>
+      <input type="text" id="window" name="window" placeholder="window name (optional, also for Resume)" maxlength="41" pattern="[A-Za-z0-9][A-Za-z0-9_-]*" title="Letters, numbers, - and _" autocomplete="off">
+    </span>
+    <span class="fields" data-mode="project" hidden>
+      <input type="text" id="project" name="project" placeholder="project name" maxlength="60" autocomplete="off" title="No folder is made yet: Claude works in ~/code and creates ~/code/<name> once there is something to keep">
+      <input type="text" id="about" name="about" placeholder="what it is (optional)" maxlength="300" autocomplete="off">
+    </span>
+    <button class="btn primary" type="submit">Start</button>
+  </form>
+</div>
+
+{% if notice %}<p class="notice" role="status">{{ notice }}</p>{% endif %}
+
+{% macro row(r, kind) -%}
+<article id="{{ r.id }}" data-sid="{{ r.id }}" class="line {{ 'off' if not r.live }} {{ 'hidden-row' if r.hidden }}" data-q="{{ (r.title ~ ' ' ~ r.cwd_short ~ ' ' ~ (r.tmux or r.last_tmux or '') ~ ' ' ~ (r.last_prompt or '')) | lower }}">
+  <span class="lamp {{ ('needs' if r.needs or r.status == 'waiting' else r.status) if r.live }}" title="{{ r.status_word }}"></span>
+  {% if r.tmux %}<span class="jack" title="tmux window {{ r.tmux }}{{ ', a terminal is attached' if r.attached }}"><span class="pin {{ '' if r.attached else 'out' }}"></span>{{ r.tmux }}</span>
+  {% elif r.last_tmux %}<span class="jack none" title="was in tmux window {{ r.last_tmux }}"><span class="pin out"></span>{{ r.last_tmux }}</span>
+  {% elif r.live %}<span class="jack none">no window</span>
+  {% else %}<span class="jack none"></span>{% endif %}
+  <div class="what">
+    <p class="title" title="{{ r.title }}">{{ r.title }}</p>
+    {% if r.last_prompt %}<p class="last" title="Last prompt: {{ r.last_prompt }}">{{ r.last_prompt }}</p>{% endif %}
+    <ul class="meta">
+      {% if r.live %}
+        <li class="state {{ 'needs' if r.needs or r.status == 'waiting' }} {{ 'due' if r.closes_in is not none and r.closes_in <= 10 }}"><span class="sw">{{ r.status_word }}</span>{% if r.status_since %}, {{ r.status_since | when }}{% endif %}</li>
+        {% if r.kept %}<li>kept open</li>
+        {% elif r.closes_in is not none %}<li>closes in {{ r.closes_in }} min unless a terminal attaches</li>{% endif %}
+      {% else %}
+        <li class="state">ended {{ r.last_active | when }}</li>
+        {% if r.auto_closed %}<li>closed by the board {{ r.auto_closed.closed_at | when }}</li>{% endif %}
+      {% endif %}
+      {% if r.cwd_short != '~' %}<li><code>{{ r.cwd_short }}</code></li>
+      {% elif r.live %}<li class="warn" title="Sessions in ~ load no project CLAUDE.md. Start project work from its folder.">in ~, no project context</li>{% endif %}
+    </ul>
+    {% set u = r.usage %}{% if u and (u.cost or u.turns) %}
+    <dl class="stats" title="Claude Code's own cost and token figures, plus counts read from the transcript. Click the cost for the full comparison."><div class="in">
+      {% if u.cost %}<div><a href="/usage?range=all#s-{{ r.id }}"><dd>{{ u.cost | money }}</dd><dt>cost</dt></a></div>{% endif %}
+      {% if u.cost and u.prompts %}<div><dd>${{ '%.2f' | format(u.cost / u.prompts) }}</dd><dt>per prompt ({{ u.prompts }})</dt></div>{% elif u.prompts %}<div><dd>{{ u.prompts }}</dd><dt>prompts</dt></div>{% endif %}
+      {% if u.output %}<div><dd>{{ u.output | compact }}</dd><dt>written</dt></div>{% endif %}
+      {% if u.cache_hit is not none %}<div><dd>{{ u.cache_hit | pct }}</dd><dt>cached</dt></div>{% endif %}
+      {% if u.ctx %}<div><dd>{{ u.ctx | compact }}</dd><dt>context now</dt></div>{% endif %}
+      {% if u.tool_uses %}<div><dd>{{ u.tool_uses }}{% if u.tool_errors %}<small class="warn">{{ u.tool_errors }} failed</small>{% endif %}</dd><dt>tool calls</dt></div>{% endif %}
+      {% if u.api_ms %}<div><dd>{{ u.api_ms | minutes }}</dd><dt>in the API</dt></div>{% endif %}
+      {% if u.lines_added %}<div><dd>+{{ '{:,}'.format(u.lines_added) }}{% if u.lines_removed %}<small>−{{ '{:,}'.format(u.lines_removed) }}</small>{% endif %}</dd><dt>lines</dt></div>{% endif %}
+      {% if u.model %}<div><dd>{{ u.model | short_model }}{% if u.models | length > 1 %}<small>+{{ u.models | length - 1 }}</small>{% endif %}</dd><dt>model</dt></div>{% endif %}
+    </div></dl>{% endif %}
+  </div>
+  <div class="acts">
+    {% if r.cwd %}<a class="lnk" href="/s/{{ r.id }}/diff" title="What this session changed in its folder, read from git">Changes</a>{% endif %}
+    {% if r.live and r.previews %}{% set pl = r.previews | selectattr('loopback', 'false') | list %}
+      {% if r.previews | length == 1 and pl %}<a class="lnk" href="{{ pl[0].url }}" target="_blank" rel="noopener" title="{{ pl[0].label }}">Preview</a>
+      {% else %}<details class="pv"><summary class="lnk" title="What this project serves">Preview</summary><ul>
+        {% for l in r.previews %}{% if l.loopback %}<li class="off">{{ l.label }}<small>loopback only</small></li>
+        {% else %}<li><a href="{{ l.url }}" target="_blank" rel="noopener">{{ l.label }}</a></li>{% endif %}{% endfor %}</ul></details>{% endif %}
+    {% endif %}
+    {% if r.live %}
+      {% if r.tmux %}<a class="btn primary" href="{{ terminal_link(r.tmux) }}" target="_blank" rel="noopener">Open</a>{% if konsole %}<a class="lnk" href="cs://{{ r.tmux }}" title="Konsole tab via the laptop's cs handler (laptop/install.sh)">Konsole</a>{% endif %}{% endif %}
+      {% if idle_close_minutes %}{% if r.kept %}<form method="post" action="/unkeep"><input type="hidden" name="id" value="{{ r.id }}"><input type="hidden" name="back" value="/board?view={{ view }}"><button class="lnk" type="submit" title="Let the idle closer close it again">Unkeep</button></form>
+      {% else %}<form method="post" action="/keep"><input type="hidden" name="id" value="{{ r.id }}"><input type="hidden" name="back" value="/board?view={{ view }}"><button class="lnk" type="submit" title="Never close this one automatically">Keep</button></form>{% endif %}{% endif %}
+      <form method="post" action="/end" onsubmit="return confirm('End this Claude session and close its tmux window?')"><input type="hidden" name="id" value="{{ r.id }}"><input type="hidden" name="back" value="/board?view={{ view }}"><button class="lnk danger" type="submit" title="Closes this session's tmux window, which stops Claude">End</button></form>
+    {% else %}
+      <form method="post" action="/resume" class="resume"><input type="hidden" name="id" value="{{ r.id }}"><input type="hidden" name="window" value=""><input type="hidden" name="back" value="/board?view={{ view }}"><button class="btn primary" type="submit">Resume</button></form>
+      {% if r.hidden %}
+      <form method="post" action="/unhide"><input type="hidden" name="id" value="{{ r.id }}"><input type="hidden" name="back" value="/board?view={{ view }}"><button class="lnk" type="submit">Unhide</button></form>
+      {% else %}
+      <form method="post" action="/hide"><input type="hidden" name="id" value="{{ r.id }}"><input type="hidden" name="back" value="/board?view={{ view }}"><button class="lnk" type="submit">Hide</button></form>
+      {% endif %}
+    {% endif %}
+  </div>
+</article>
+{%- endmacro %}
+
+{% if view in ('all', 'live') %}
+<section class="lines" id="live">
+  <h2>Live</h2>
+  {% for r in data.live %}{{ row(r, 'live') }}{% else %}<p class="empty">Nothing is running. Resume one below or start a new session.</p>{% endfor %}
+</section>
+{% if data.other %}
+<section class="lines" id="other">
+  <h2>Gemini and local sessions</h2>
+  {% for w in data.other %}
+  <article class="line off win" data-q="{{ (w.name ~ ' ' ~ w.path) | lower }}">
+    <span class="lamp shell"></span>
+    <span class="jack"><span class="pin {{ '' if w.attached else 'out' }}"></span>{{ w.name }}</span>
+    <div class="what"><ul class="meta"><li class="state">{{ 'Gemini' if w.provider == 'gemini' else 'Local model' }} in <code>{{ w.path.replace(home, '~') }}</code></li><li>{{ 'terminal attached' if w.attached else 'detached' }}</li><li>active {{ (w.activity * 1000) | when }}</li></ul></div>
+    <div class="acts">
+      <a class="btn" href="{{ terminal_link(w.name) }}" target="_blank" rel="noopener">Open</a>
+      <form method="post" action="/close-window" data-confirm="End the session in {{ w.name }} and close its window?" onsubmit="return confirm(this.dataset.confirm)"><input type="hidden" name="name" value="{{ w.name }}"><input type="hidden" name="back" value="/board?view={{ view }}"><button class="lnk danger" type="submit">End</button></form>
+    </div>
+  </article>
+  {% endfor %}
+</section>
+{% endif %}
+<section class="lines" id="windows">
+  <h2>Empty tmux windows</h2>
+  {% for w in data.windows %}
+  <article class="line off win" data-q="{{ (w.name ~ ' ' ~ w.path) | lower }}">
+    <span class="lamp {{ 'shell' if w.stray_claude }}"></span>
+    <span class="jack"><span class="pin {{ '' if w.attached else 'out' }}"></span>{{ w.name }}</span>
+    <div class="what">
+      {% if w.stray_claude %}<p class="title">An unregistered Claude is running here</p>
+      <ul class="meta"><li>usually an older copy of a conversation resumed elsewhere; open it to check</li><li>{{ 'terminal attached' if w.attached else 'detached' }}</li><li>active {{ (w.activity * 1000) | when }}</li></ul>
+      {% else %}<ul class="meta"><li class="state">{{ w.command }}{% if w.path.replace(home, '~') != '~' %} in <code>{{ w.path.replace(home, '~') }}</code>{% endif %}</li><li>{{ 'terminal attached' if w.attached else 'detached' }}</li><li>active {{ (w.activity * 1000) | when }}</li></ul>{% endif %}
+    </div>
+    <div class="acts">
+      <a class="btn" href="{{ terminal_link(w.name) }}" target="_blank" rel="noopener">Open</a>{% if konsole %}<a class="lnk" href="cs://{{ w.name }}" title="Konsole tab via the laptop's cs handler (laptop/install.sh)">Konsole</a>{% endif %}
+      <form method="post" action="/close-window" data-confirm="{% if w.stray_claude %}Close tmux window {{ w.name }}? The Claude process in it will be stopped.{% else %}Close the empty tmux window {{ w.name }}? Nothing is running in it.{% endif %}" onsubmit="return confirm(this.dataset.confirm)"><input type="hidden" name="name" value="{{ w.name }}"><input type="hidden" name="back" value="/board?view={{ view }}"><button class="lnk danger" type="submit">Close window</button></form>
+    </div>
+  </article>
+  {% else %}<p class="empty">None. Every tmux window has a Claude session in it.</p>{% endfor %}
+</section>
+{% endif %}
+
+{% if view in ('all', 'ended') %}
+<section class="lines" id="ended">
+  <h2>Ended</h2>
+  {% for r in data.ended %}{{ row(r, 'ended') }}{% else %}<p class="empty">No ended sessions.</p>{% endfor %}
+  {% if data.ended | length > 30 %}<p class="more"><button class="btn" type="button" id="more">Show all {{ data.ended | length }}</button></p>{% endif %}
+</section>
+{% endif %}
+
+{% if view == 'hidden' %}
+<section class="lines" id="hidden">
+  <h2>Hidden</h2>
+  {% for r in data.hidden %}{{ row(r, 'hidden') }}{% else %}<p class="empty">Nothing hidden.</p>{% endfor %}
+</section>
+{% endif %}
+
+<footer>{% if idle_close_minutes %}Idle closer: a session waiting for you for {{ idle_close_minutes }} min with no terminal attached has its window closed; Resume brings it back. Keep exempts a session. {% endif %}From a terminal: {% if konsole %}<code>cs NAME</code> on the laptop, or {% endif %}<code>ssh -t {{ ssh_target }} tmux attach -t NAME</code>.{% if konsole %} The Konsole button needs the <code>cs://</code> handler from <code>laptop/install.sh</code>.{% endif %} Reads <code>~/.claude/sessions</code> and <code>~/.claude/projects</code>; nothing is changed on disk except the hide list.</footer>
+</div>
+<script>
+(function(){
+  var q=document.getElementById('q'), rows=[].slice.call(document.querySelectorAll('.line[data-q]'));
+  var ended=[].slice.call(document.querySelectorAll('#ended .line')), more=document.getElementById('more'), LIMIT=30, expanded=false;
+  try{q.value=localStorage.getItem('cs-q')||''}catch(e){}
+  function apply(){
+    var t=q.value.trim().toLowerCase();
+    try{localStorage.setItem('cs-q',t)}catch(e){}
+    rows.forEach(function(r){r.hidden=!!t&&r.dataset.q.indexOf(t)===-1});
+    if(more){ var shown=0; ended.forEach(function(r){ if(r.hidden)return; shown++; if(!t&&!expanded&&shown>LIMIT)r.hidden=true; }); more.parentNode.hidden=!!t||expanded; }
+  }
+  q.addEventListener('input',apply);
+  if(more)more.addEventListener('click',function(){expanded=true;apply()});
+  apply();
+  // Existing project (folder + optional window name) or New project (name, no folder yet)
+  var modes=[].slice.call(document.querySelectorAll('form.new .mode input')), fields=[].slice.call(document.querySelectorAll('form.new .fields'));
+  var proj=document.getElementById('project'), about=document.getElementById('about');
+  function mode(){ var m=(modes.filter(function(r){return r.checked})[0]||{}).value||'existing'; fields.forEach(function(f){f.hidden=f.dataset.mode!==m}); proj.required=(m==='project'); if(m==='project')proj.focus(); }
+  modes.forEach(function(r){r.addEventListener('change',mode)}); mode();
+  // the "called" box names the next window, whether it comes from Start or from a row's Resume
+  // Start empty on every load: browser autofill and back/forward restore once left "recruiter-2" in it, and every
+  // Resume after that went to recruiter-2-2. Only what is typed on this page load names a window.
+  var nm=document.getElementById('window');
+  window.addEventListener('pageshow',function(){ nm.value=''; });
+  [].forEach.call(document.querySelectorAll('form.resume'),function(f){ f.addEventListener('submit',function(){ f.elements.window.value=nm.value.trim(); }); });
+  // red lamp: poll the cheap waiting endpoint every 5 s while visible, update lamps in place (no reload)
+  var WORDS={busy:'working',idle:'waiting for you',shell:'in a shell command',waiting:'needs you',permission:'needs you: permission'};
+  function poll(){
+    if(document.visibilityState!=='visible')return;
+    fetch('/api/waiting',{credentials:'same-origin',cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(m){
+      if(!m)return;
+      [].forEach.call(document.querySelectorAll('article.line[data-sid]'),function(row){
+        var v=m[row.dataset.sid], lamp=row.querySelector('.lamp'), st=row.querySelector('.state'), sw=row.querySelector('.state .sw');
+        if(!v||!lamp||!sw)return;
+        var nd=(v==='permission'||v==='waiting');
+        lamp.className='lamp '+(nd?'needs':v);
+        st.classList.toggle('needs',nd);
+        sw.textContent=WORDS[v]||v;
+        lamp.title=sw.textContent;
+      });
+    }).catch(function(){});
+  }
+  setInterval(poll,5000);
+  // keep the lamps honest: reload every 30 s while the tab is visible and nothing is being typed
+  setInterval(function(){ var a=document.activeElement, typing=a===q||a===nm||a===proj||a===about||nm.value||proj.value||about.value; if(document.visibilityState==='visible'&&!typing&&!location.search.includes('notice=')) location.reload(); },30000);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+[project]
+name = "ai-sessions"
+version = "0.1.0"
+description = "A web page for the Claude Code sessions running in tmux on one Linux computer: see, resume, open and end them"
+requires-python = ">=3.12"
+dependencies = ["jinja2>=3.1", "markdown-it-py>=3"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.5"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

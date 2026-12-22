@@ -1,0 +1,30 @@
+# ~/.config/systemd/user/claude-sessions.service (setup.sh installs it with the paths filled in)
+[Unit]
+Description=Claude sessions board (dashboard for Claude Code sessions in tmux)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+# Files it makes (the database: every session's prompts) are for this user only.
+UMask=0077
+WorkingDirectory=%h/code/claude-sessions
+EnvironmentFile=-%h/.config/claude-sessions/keys.env
+EnvironmentFile=-%h/code/claude-sessions/.env
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+Environment=PYTHONUNBUFFERED=1
+Environment=MALLOC_ARENA_MAX=2
+ExecStart=/usr/bin/python3 %h/code/claude-sessions/app.py
+Restart=always
+RestartSec=10
+# Exit 2 = refused to start (no password, or a network address without ALLOW_NETWORK=1): retrying cannot help.
+RestartPreventExitStatus=2
+# Stop only app.py. A tmux server the board started sits in this cgroup; the default KillMode would kill it and
+# every Claude session with it on each restart (incident 2026-11-08). New servers start in their own scope.
+KillMode=process
+MemoryMax=256M
+StandardOutput=journal
+StandardError=journal
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=default.target

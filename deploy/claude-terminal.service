@@ -1,0 +1,25 @@
+# ~/.config/systemd/user/claude-terminal.service: ttyd web terminal that attaches to (or creates) a tmux session.
+# ttyd listens on a Unix socket in $XDG_RUNTIME_DIR/claude-sessions (%t), a folder only this user can open, with no
+# login of its own and no password on its command line: the board passes it through at /term/?arg=<tmux session name>
+# and is the only way in. open_window.py attaches when the window exists, resumes the remembered session when it was
+# closed, never a bare shell.
+# To keep ttyd on a network port of its own instead, see README ("Terminal on its own port").
+[Unit]
+Description=Claude terminal (ttyd into tmux, behind the board)
+
+[Service]
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+Environment=TERM=xterm-256color
+UMask=0077
+ExecStartPre=/usr/bin/install -d -m 700 %t/claude-sessions
+ExecStartPre=/usr/bin/rm -f %t/claude-sessions/ttyd.sock
+ExecStart=%h/.local/bin/ttyd --interface %t/claude-sessions/ttyd.sock --writable --url-arg --client-option fontSize=15 --client-option disableLeaveAlert=true --client-option "theme={\"background\":\"#151A1B\",\"foreground\":\"#E8E3D8\",\"cursor\":\"#F5A524\"}" /usr/bin/python3 %h/code/claude-sessions/open_window.py
+Restart=always
+RestartSec=5
+MemoryMax=256M
+StandardOutput=journal
+StandardError=journal
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=default.target

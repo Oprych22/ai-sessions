@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude usage on {{ hostname }}</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Reddit+Sans:wght@400;500;600;700&family=Sometype+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --page:#EEF0EC; --row:#FFFFFF; --row-ended:#F6F7F4; --ink:#1F2422; --muted:#5F6866; --rule:#D5DAD4; --rule-strong:#B9C0BB;
+  --brass:#8C7A4E; --brass-light:#B9A77A; --primary:#2F3836; --primary-ink:#FFFFFF; --end:#A8423C;
+  --mono:"Sometype Mono",ui-monospace,"DejaVu Sans Mono",monospace; --sans:"Reddit Sans",system-ui,sans-serif;
+  --gutter:16px;
+}
+*{box-sizing:border-box}
+html{background:var(--page)}
+body{margin:0;font:15px/1.45 var(--sans);color:var(--ink);background:var(--page);min-height:100vh}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 var(--gutter) 60px}
+header.plate{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px 28px;padding:22px 0 14px;border-bottom:1px solid var(--rule-strong)}
+header h1{font:600 20px/1.2 var(--sans);margin:0}
+header h1 small{font:500 13px var(--mono);color:var(--muted);margin-left:10px}
+nav.pages{display:flex;flex-wrap:wrap;gap:4px;font:500 13px var(--mono);margin-left:auto}
+nav.pages a{padding:7px 10px;border:1px solid var(--rule-strong);border-radius:4px;text-decoration:none;color:var(--muted);background:var(--row)}
+nav.pages a[aria-current]{color:var(--primary-ink);background:var(--primary);border-color:var(--primary)}
+.filters{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:14px 0 6px;font-size:13px;color:var(--muted)}
+.filters .views{display:flex;gap:4px;font:500 13px var(--mono)}
+.filters .views a{padding:7px 10px;border:1px solid var(--rule-strong);border-radius:4px;text-decoration:none;color:var(--muted);background:var(--row)}
+.filters .views a[aria-current]{color:var(--primary-ink);background:var(--primary);border-color:var(--primary)}
+.filters .scan{margin-left:auto;font:12px var(--mono)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:14px}
+.tile{background:var(--row);border:1px solid var(--rule);border-radius:4px;padding:12px 14px}
+.tile .label{font-size:13px;color:var(--muted);margin:0}
+.tile .value{font-weight:600;font-size:24px;line-height:1.15;margin:4px 0 0}
+.tile .sub{font:12px var(--mono);color:var(--muted);margin:4px 0 0}
+.tile.hero{grid-column:span 2}
+.tile.hero .value{font-size:48px;letter-spacing:-.01em}
+section.block{margin-top:26px}
+section.block h2{display:flex;align-items:center;gap:12px;margin:0 0 10px;font:500 12px/1 var(--mono);letter-spacing:.06em;color:var(--muted)}
+section.block h2::after{content:"";flex:1;height:1px;background:var(--rule)}
+.card{background:var(--row);border:1px solid var(--rule);border-radius:4px;padding:14px}
+.card h3{margin:0 0 2px;font-size:15px;font-weight:600}
+.card p.note{margin:0 0 8px;font-size:13px;color:var(--muted)}
+.chart{position:relative;width:100%}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart .bar{fill:var(--brass)}
+.chart .bar.hot{fill:var(--brass-light)}
+.chart .hit{fill:transparent;cursor:crosshair}
+.chart .grid{stroke:var(--rule);stroke-width:1}
+.chart .axis{stroke:var(--rule-strong);stroke-width:1}
+.chart text{font:11px var(--mono);fill:var(--muted)}
+.chart text.val{fill:var(--ink);font-weight:600}
+.tip{position:absolute;pointer-events:none;background:var(--primary);color:var(--primary-ink);padding:7px 10px;border-radius:4px;font-size:13px;line-height:1.35;white-space:nowrap;transform:translate(-50%,-100%);display:none;z-index:2}
+.tip b{font-size:15px;display:block}
+.tip span{opacity:.8;font:12px var(--mono)}
+details.tableview{margin-top:8px}
+details.tableview summary{cursor:pointer;font:500 12px var(--mono);color:var(--muted)}
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font:500 12px var(--mono);color:var(--muted);font-weight:500;white-space:nowrap;cursor:pointer;user-select:none}
+th[aria-sort]{color:var(--ink)}
+th[aria-sort="descending"]::after{content:" \25BE"}
+th[aria-sort="ascending"]::after{content:" \25B4"}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.n{font-family:var(--mono);font-size:12px}
+td .t{font-weight:600}
+td .f{font:12px var(--mono);color:var(--muted)}
+.bar-in-cell{display:inline-block;height:8px;background:var(--brass);border-radius:0 2px 2px 0;vertical-align:middle;margin-right:6px}
+.scroll{overflow-x:auto}
+footer{margin-top:40px;font:12px var(--mono);color:var(--muted)}
+footer code{color:var(--ink)}
+a:focus-visible,summary:focus-visible,th:focus-visible{outline:3px solid #4C84B8;outline-offset:2px}
+@media (max-width:760px){
+  .tile.hero{grid-column:span 2}
+  .tile.hero .value{font-size:36px}
+  .charts{grid-template-columns:1fr}
+  nav.pages{margin-left:0}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="plate">
+  <h1>Claude usage <small>{{ hostname }}</small></h1>
+  <nav class="pages" aria-label="Pages"><a href="/">Sessions</a><a href="/board">Board</a><a href="/usage" aria-current="page">Usage</a><a href="/status">Projects</a>{% if phone %}<a href="/phone">Phone</a>{% endif %}<a href="/paste">Paste</a></nav>
+</header>
+{% include "_limits.html" %}
+
+<div class="filters">
+  <span>Sessions active in the last</span>
+  <nav class="views" aria-label="Range">
+    <a href="/usage?range=7" {% if rng == '7' %}aria-current="page"{% endif %}>7 days</a>
+    <a href="/usage?range=30" {% if rng == '30' %}aria-current="page"{% endif %}>30 days</a>
+    <a href="/usage?range=90" {% if rng == '90' %}aria-current="page"{% endif %}>90 days</a>
+    <a href="/usage?range=all" {% if rng == 'all' %}aria-current="page"{% endif %}>all</a>
+  </nav>
+  <span class="scan">{% if last_scan.at %}transcripts read {{ last_scan.at | when }}{% else %}first scan running{% endif %}</span>
+</div>
+
+{% set t = report.totals %}
+<div class="tiles">
+  <div class="tile hero"><p class="label">Cost, as Claude Code counts it</p><p class="value">${{ '{:,.0f}'.format(t.cost) }}</p><p class="sub">{{ t.sessions }} sessions, ${{ '{:,.2f}'.format(t.cost_per_prompt or 0) }} per prompt</p></div>
+  <div class="tile"><p class="label">Written by Claude</p><p class="value">{{ t.output | compact }}</p><p class="sub">output tokens, {{ t.thinking | compact }} thinking</p></div>
+  <div class="tile"><p class="label">Context re-read</p><p class="value">{{ t.cache_read | compact }}</p><p class="sub">cache hits {{ t.cache_hit | pct }} of input</p></div>
+  <div class="tile"><p class="label">Time in the API</p><p class="value">{{ t.api_ms | minutes }}</p><p class="sub">{{ t.tool_ms | minutes }} running tools</p></div>
+  <div class="tile"><p class="label">Prompts you typed</p><p class="value">{{ '{:,}'.format(t.prompts) }}</p><p class="sub">{{ '{:,}'.format(t.turns) }} replies, {{ '{:,}'.format(t.tool_uses) }} tool calls</p></div>
+  <div class="tile"><p class="label">Lines of code</p><p class="value">+{{ '{:,}'.format(t.lines_added) }}</p><p class="sub">{{ '{:,}'.format(t.lines_removed) }} removed, {{ '{:,}'.format(t.tool_errors) }} tool errors</p></div>
+</div>
+
+<section class="block">
+  <h2>By day</h2>
+  <div class="charts">
+    <div class="card">
+      <h3>Cost per day</h3>
+      <p class="note">Each session's own total, apportioned to its days by output tokens (Claude Code records cost per session, not per day).</p>
+      <div class="chart" id="c-cost"></div>
+      <details class="tableview"><summary>Table</summary><div class="scroll"><table><thead><tr><th>Day</th><th class="n">Cost</th><th class="n">Sessions</th></tr></thead><tbody>
+      {% for d in report.by_day if d.out or d.cost %}<tr><td>{{ d.day }}</td><td class="n">${{ '{:,.2f}'.format(d.cost) }}</td><td class="n">{{ d.sessions }}</td></tr>{% endfor %}
+      </tbody></table></div></details>
+    </div>
+    <div class="card">
+      <h3>Output tokens per day</h3>
+      <p class="note">What Claude wrote, including thinking. Exact, from each reply's usage record.</p>
+      <div class="chart" id="c-out"></div>
+      <details class="tableview"><summary>Table</summary><div class="scroll"><table><thead><tr><th>Day</th><th class="n">Output</th><th class="n">Re-read</th><th class="n">Prompts</th><th class="n">Replies</th><th class="n">Tools</th></tr></thead><tbody>
+      {% for d in report.by_day if d.out %}<tr><td>{{ d.day }}</td><td class="n">{{ '{:,}'.format(d.out) }}</td><td class="n">{{ d.cr | compact }}</td><td class="n">{{ d.prompts }}</td><td class="n">{{ d.turns }}</td><td class="n">{{ d.tools }}</td></tr>{% endfor %}
+      </tbody></table></div></details>
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <h2>By model</h2>
+  <div class="card scroll">
+    <table class="sortable">
+      <thead><tr><th>Model</th><th class="n">Cost</th><th class="n">Share</th><th class="n">Sessions</th><th class="n">Output</th><th class="n">Thinking</th><th class="n">Re-read</th><th class="n">Cache writes</th><th class="n">Output per $</th></tr></thead>
+      <tbody>
+      {% for m in report.by_model %}
+      <tr><td><span class="t">{{ m.short }}</span></td><td class="n" data-v="{{ m.cost }}">${{ '{:,.2f}'.format(m.cost) }}</td><td class="n" data-v="{{ m.share }}"><span class="bar-in-cell" style="width:{{ (m.share * 80) | round }}px"></span>{{ m.share | pct }}</td><td class="n" data-v="{{ m.sessions }}">{{ m.sessions }}</td><td class="n" data-v="{{ m.out }}">{{ m.out | compact }}</td><td class="n" data-v="{{ m.think }}">{{ m.think | compact }}</td><td class="n" data-v="{{ m.cr }}">{{ m.cr | compact }}</td><td class="n" data-v="{{ m.cc }}">{{ m.cc | compact }}</td><td class="n" data-v="{{ m.out_per_dollar or 0 }}">{{ m.out_per_dollar | compact }}</td></tr>
+      {% else %}<tr><td colspan="9">No sessions with a cost record in this range.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="block">
+  <h2>By folder</h2>
+  <div class="card scroll">
+    <table class="sortable">
+      <thead><tr><th>Folder</th><th class="n">Cost</th><th class="n">Share</th><th class="n">Sessions</th><th class="n">Prompts</th><th class="n">Per prompt</th><th class="n">Output</th><th class="n">Lines added</th><th class="n">API time</th><th class="n">Tool errors</th></tr></thead>
+      <tbody>
+      {% for p in report.by_project %}
+      <tr><td><span class="t">{{ p.project }}</span></td><td class="n" data-v="{{ p.cost }}">${{ '{:,.2f}'.format(p.cost) }}</td><td class="n" data-v="{{ p.share }}"><span class="bar-in-cell" style="width:{{ (p.share * 80) | round }}px"></span>{{ p.share | pct }}</td><td class="n" data-v="{{ p.sessions }}">{{ p.sessions }}</td><td class="n" data-v="{{ p.prompts }}">{{ p.prompts }}</td><td class="n" data-v="{{ p.cost_per_prompt or 0 }}">{% if p.cost_per_prompt is not none %}${{ '{:,.2f}'.format(p.cost_per_prompt) }}{% endif %}</td><td class="n" data-v="{{ p.out }}">{{ p.out | compact }}</td><td class="n" data-v="{{ p.lines_added }}">{{ '{:,}'.format(p.lines_added) }}</td><td class="n" data-v="{{ p.api_ms }}">{{ p.api_ms | minutes }}</td><td class="n" data-v="{{ p.tool_errors }}">{{ p.tool_errors }}{% if p.tool_uses %} <span class="f">of {{ p.tool_uses }}</span>{% endif %}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="block">
+  <h2>Sessions, compared</h2>
+  <div class="card scroll">
+    <p class="note">Click a column to sort. Cache hit = share of each call's context served from cache; context = size of the latest call.</p>
+    <table class="sortable" id="sessions">
+      <thead><tr><th>Session</th><th class="n">Cost</th><th class="n">Prompts</th><th class="n">Per prompt</th><th class="n">Output</th><th class="n">Re-read</th><th class="n">Cache hit</th><th class="n">Context</th><th class="n">Replies</th><th class="n">Tools</th><th class="n">Errors</th><th class="n">API time</th><th class="n">Lines</th><th>Model</th><th>Last</th></tr></thead>
+      <tbody>
+      {% for s in report.sessions %}{% set u = s.usage %}
+      <tr id="s-{{ s.id }}"><td><span class="t">{{ s.title }}</span>{% if s.live %} <span class="f">live</span>{% endif %}<br><span class="f">{{ s.cwd_short }}{% if s.tmux %} · {{ s.tmux }}{% elif s.last_tmux %} · {{ s.last_tmux }}{% endif %}</span></td>
+        <td class="n" data-v="{{ u.cost }}">{% if u.cost %}${{ '{:,.2f}'.format(u.cost) }}{% else %}<span class="f">no record</span>{% endif %}</td>
+        <td class="n" data-v="{{ u.prompts }}">{{ u.prompts }}</td>
+        <td class="n" data-v="{{ u.cost_per_prompt or 0 }}">{% if u.cost_per_prompt %}${{ '{:,.2f}'.format(u.cost_per_prompt) }}{% endif %}</td>
+        <td class="n" data-v="{{ u.output }}">{{ u.output | compact }}</td>
+        <td class="n" data-v="{{ u.cache_read }}">{{ u.cache_read | compact }}</td>
+        <td class="n" data-v="{{ u.cache_hit or 0 }}">{{ u.cache_hit | pct }}</td>
+        <td class="n" data-v="{{ u.ctx or 0 }}">{{ u.ctx | compact }}</td>
+        <td class="n" data-v="{{ u.turns }}">{{ u.turns }}</td>
+        <td class="n" data-v="{{ u.tool_uses }}">{{ u.tool_uses }}</td>
+        <td class="n" data-v="{{ u.tool_errors }}">{{ u.tool_errors }}</td>
+        <td class="n" data-v="{{ u.api_ms }}">{{ u.api_ms | minutes }}</td>
+        <td class="n" data-v="{{ u.lines_added }}">+{{ '{:,}'.format(u.lines_added) }}</td>
+        <td>{{ u.model | short_model }}{% if u.models | length > 1 %} <span class="f">+{{ u.models | length - 1 }}</span>{% endif %}</td>
+        <td data-v="{{ u.last_at or '' }}"><span class="f">{{ u.last_at | when }}</span></td></tr>
+      {% else %}<tr><td colspan="15">No sessions in this range.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<footer>Cost and per-model tokens are Claude Code's own figures from each session's cost record (21 older sessions have none). Tokens per day, replies, tool calls and context come from reading the transcripts; only new lines are read after the first pass. On the Max plan the dollar figure is what the same work would cost on the API, not a bill.</footer>
+</div>
+<script id="days" type="application/json">{{ report.by_day | tojson }}</script>
+<script>
+(function(){
+  var days = JSON.parse(document.getElementById('days').textContent);
+  function compact(n){ if(n>=1e9)return (n/1e9).toFixed(1)+'B'; if(n>=1e6)return (n/1e6).toFixed(n>=1e8?0:1)+'M'; if(n>=1e3)return (n/1e3).toFixed(n>=1e5?0:1)+'K'; return Math.round(n).toLocaleString(); }
+  function money(n){ return '$'+n.toLocaleString(undefined,{minimumFractionDigits:n<100?2:0,maximumFractionDigits:n<100?2:0}); }
+  function niceMax(m){ if(m<=0)return 1; var p=Math.pow(10,Math.floor(Math.log10(m))); var f=m/p; var s=f<=1?1:f<=2?2:f<=5?5:10; return s*p; }
+  function fmtDay(d){ var dt=new Date(d+'T00:00:00'); return dt.toLocaleDateString(undefined,{day:'numeric',month:'short'}); }
+  function columns(el, key, fmt){
+    var W=560, H=200, padL=44, padR=8, padT=18, padB=26, n=days.length;
+    var max=niceMax(Math.max.apply(null, days.map(function(d){return d[key]||0;})));
+    var plotW=W-padL-padR, plotH=H-padT-padB, slot=plotW/n, bw=Math.min(24, Math.max(2, slot-2));
+    var svgNS='http://www.w3.org/2000/svg', svg=document.createElementNS(svgNS,'svg');
+    svg.setAttribute('viewBox','0 0 '+W+' '+H); svg.setAttribute('role','img'); svg.setAttribute('aria-label','Column chart, one column per day');
+    function el2(t,a){var e=document.createElementNS(svgNS,t);for(var k in a)e.setAttribute(k,a[k]);return e;}
+    [0,0.25,0.5,0.75,1].forEach(function(f){
+      var y=padT+plotH-f*plotH;
+      svg.appendChild(el2('line',{x1:padL,x2:W-padR,y1:y,y2:y,'class':f?'grid':'axis'}));
+      var t=el2('text',{x:padL-6,y:y+4,'text-anchor':'end'}); t.textContent=fmt(f*max,true); svg.appendChild(t);
+    });
+    var maxI=-1, maxV=-1; days.forEach(function(d,i){ if((d[key]||0)>maxV){maxV=d[key]||0;maxI=i;} });
+    var tip=document.createElement('div'); tip.className='tip'; el.appendChild(tip);
+    days.forEach(function(d,i){
+      var v=d[key]||0, h=max?v/max*plotH:0, x=padL+i*slot+(slot-bw)/2, y=padT+plotH-h;
+      if(v>0){ var r=Math.min(4,h); var path=el2('path',{'class':'bar',d:'M'+x+' '+(padT+plotH)+' v'+(-(h-r))+' a'+r+' '+r+' 0 0 1 '+r+' '+(-r)+' h'+(bw-2*r)+' a'+r+' '+r+' 0 0 1 '+r+' '+r+' v'+(h-r)+' z'}); svg.appendChild(path); }
+      if(v>0 && (i===maxI || i===n-1)){ var t=el2('text',{x:x+bw/2,y:y-5,'text-anchor':'middle','class':'val'}); t.textContent=fmt(v,false); svg.appendChild(t); }
+      var step=n<=14?1:Math.ceil(n/10), isLast=i===n-1, room=step===1||(n-1-i)>Math.ceil(step/2);
+      if((i%step===0 && room) || isLast){ var lx=el2('text',{x:x+bw/2,y:H-8,'text-anchor':'middle'}); lx.textContent=fmtDay(d.day); svg.appendChild(lx); }
+      var hit=el2('rect',{'class':'hit',x:padL+i*slot,y:padT,width:slot,height:plotH,tabindex:0}); 
+      function show(){ var bars=svg.querySelectorAll('.bar'); if(path)path.classList.add('hot'); tip.innerHTML=''; var b=document.createElement('b'); b.textContent=fmt(v,false); tip.appendChild(b); var s=document.createElement('span'); s.textContent=fmtDay(d.day)+(d.sessions?' · '+d.sessions+' session'+(d.sessions===1?'':'s'):'')+(d.prompts?' · '+d.prompts+' prompts':''); tip.appendChild(s); var box=el.getBoundingClientRect(); var sx=box.width/W; tip.style.left=((x+bw/2)*sx)+'px'; tip.style.top=((y-6)*sx)+'px'; tip.style.display='block'; }
+      function hide(){ if(path)path.classList.remove('hot'); tip.style.display='none'; }
+      var path=svg.querySelector('.bar:last-of-type'); if(!(v>0))path=null;
+      hit.addEventListener('pointerenter',show); hit.addEventListener('focus',show); hit.addEventListener('pointerleave',hide); hit.addEventListener('blur',hide);
+      svg.appendChild(hit);
+    });
+    el.appendChild(svg);
+  }
+  columns(document.getElementById('c-cost'),'cost',function(v,axis){return axis?(v?'$'+(v>=1000?(v/1000)+'K':Math.round(v)):'0'):money(v);});
+  columns(document.getElementById('c-out'),'out',function(v,axis){return compact(v);});
+  // sortable tables
+  document.querySelectorAll('table.sortable').forEach(function(tbl){
+    var ths=tbl.querySelectorAll('thead th');
+    ths.forEach(function(th,ci){
+      th.setAttribute('tabindex','0');
+      function sort(){
+        var dir = th.getAttribute('aria-sort')==='descending' ? 'ascending' : 'descending';
+        ths.forEach(function(o){o.removeAttribute('aria-sort')}); th.setAttribute('aria-sort',dir);
+        var rows=[].slice.call(tbl.tBodies[0].rows);
+        rows.sort(function(a,b){
+          var ca=a.cells[ci], cb=b.cells[ci]; var va=ca.dataset.v, vb=cb.dataset.v;
+          var na=parseFloat(va), nb=parseFloat(vb);
+          var r = (!isNaN(na)&&!isNaN(nb)) ? na-nb : String(va!==undefined?va:ca.textContent).localeCompare(String(vb!==undefined?vb:cb.textContent));
+          return dir==='descending'?-r:r;
+        });
+        rows.forEach(function(r){tbl.tBodies[0].appendChild(r)});
+      }
+      th.addEventListener('click',sort); th.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();sort();}});
+    });
+  });
+  if(location.hash){ var row=document.querySelector(location.hash); if(row){row.style.background='#FBF6E8';} }
+})();
+</script>
+</body>
+</html>

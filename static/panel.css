@@ -1,0 +1,52 @@
+/* The side panel: a third column from 1200 px, below that a drawer over the terminal. Colours come from workspace.css. */
+#panel{display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);min-width:0;min-height:0;overflow:hidden}
+#panel-scrim{display:none}
+.tabs{display:flex;align-items:center;min-height:46px;padding:4px 8px 4px 10px;border-bottom:1px solid var(--line)}
+.tabs [role=tablist]{display:flex;gap:2px;margin-right:auto}
+.tabs [role=tab]{min-height:32px;padding:0 11px;border:0;border-radius:8px;background:none;color:var(--muted);font-weight:500}
+.tabs [role=tab]:hover{background:var(--raise);color:var(--ink)}
+.tabs [role=tab][aria-selected=true]{background:var(--pick);color:var(--ink)}
+.pane{flex:1;min-height:0;display:flex;flex-direction:column}
+.hint{margin:0;padding:10px 6px;color:var(--muted)}
+
+#files,.cards{padding:10px;display:flex;flex-direction:column;gap:6px}
+#files{flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.card{flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 12px;width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:9px;
+  background:var(--raise);text-align:left;text-decoration:none}
+button.card:hover,a.card:hover{border-color:var(--muted)}
+.card b{grid-column:1/-1;font-weight:500;overflow-wrap:anywhere}
+.card small{font-size:12px;color:var(--muted);white-space:nowrap}
+.card .dir{overflow:hidden;text-overflow:ellipsis}
+.card.gone{background:none} .card.gone b{font-weight:400;color:var(--muted)}
+/* a set height, so pictures further down are not all "in view" (and all fetched) before any has loaded */
+.card img{grid-column:1/-1;width:100%;height:200px;object-fit:contain;margin-bottom:7px;border-radius:5px;background:var(--page)}
+
+#viewer{flex:1;min-height:0;display:flex;flex-direction:column}
+.view-bar{display:flex;align-items:center;gap:2px;min-height:40px;padding:2px 8px;border-bottom:1px solid var(--line)}
+.view-bar .name{flex:1;min-width:0;margin:0 6px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.view-bar .lnk{flex:none;display:inline-flex;align-items:center;cursor:pointer}
+.view-bar .lnk:hover{background:var(--raise);color:var(--ink)}
+.view-body{flex:1;min-height:0;display:flex;flex-direction:column;overflow:auto}
+.view-body>*{flex:none}
+.view-body iframe{flex:1;width:100%;min-height:0;border:0;display:block}
+.view-body iframe.paper{background:#fff;color-scheme:light}
+.view-body .hint{padding:16px}
+.view-body .hint+.hint{padding-top:0}
+.view-body .btn{display:inline-flex;align-items:center;color:var(--ink);text-decoration:none}
+.view-body .note{margin:0;padding:7px 14px;font-size:13px;color:var(--muted);border-bottom:1px solid var(--line)}
+.zoom{display:block;width:100%;padding:10px;border:0;background:none;cursor:zoom-in}
+.zoom img{display:block;max-width:100%;height:auto;margin:0 auto}
+.zoom.full{width:max-content;min-width:100%;cursor:zoom-out}
+.zoom.full img{max-width:none}
+
+@media (min-width:1200px){
+  .panel-on body{grid-template-columns:264px minmax(0,1fr) clamp(380px,34vw,720px)}
+  .panel-on.side-off body{grid-template-columns:minmax(0,1fr) clamp(380px,34vw,720px)}
+}
+@media (max-width:1199px){
+  #panel{position:fixed;inset:0 0 0 auto;width:min(620px,94vw);z-index:5;border-radius:var(--r) 0 0 var(--r);animation:panel-in .18s}
+  .panel-on #panel-scrim{display:block;position:fixed;inset:0;z-index:4;border:0;background:rgb(0 0 0/.5)}
+  .tabs [role=tab],.view-bar .lnk{min-height:40px}
+}
+@keyframes panel-in{from{transform:translateX(100%)}}
+@media (prefers-reduced-motion:reduce){#panel{animation:none}}

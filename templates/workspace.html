@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sessions</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Reddit+Sans:wght@400;500;600;700&family=Sometype+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/workspace.css">
+<link rel="stylesheet" href="/static/panel.css">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('ws-theme')||'dark';if(localStorage.getItem('ws-side')==='off')document.documentElement.classList.add('side-off')}catch(e){}</script>
+</head>
+<body data-others="{{ '1' if others else '0' }}" data-konsole="{{ '1' if konsole else '0' }}">
+<aside id="sidebar" aria-label="Sessions">
+  <div class="side-top">
+    <h1>Sessions</h1>
+    <button type="button" class="icon" id="theme" aria-label="Switch between dark and light">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M10 3.5a6.5 6.5 0 0 1 0 13z" class="fill"/></svg></button>
+    <button type="button" class="icon" id="side-close" aria-label="Hide the session list">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="4" width="14" height="12" rx="2"/><path d="M8 4v12"/></svg></button>
+  </div>
+  <button type="button" class="row-btn" id="new">
+    <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg>New session</button>
+  <label class="search"><span class="sr">Search sessions and projects</span>
+    <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5"/><path d="m13 13 4 4"/></svg>
+    <input type="search" id="q" placeholder="Search" autocomplete="off"></label>
+  <div id="list"></div>
+  <div class="side-foot">
+    <div id="limits"></div>
+    <nav aria-label="Pages"><a href="/board">Board</a><a href="/usage">Usage</a><a href="/status">Projects</a><a href="/paste">Paste</a>{% if phone %}<a href="/phone">Phone</a>{% endif %}</nav>
+  </div>
+</aside>
+<button type="button" id="scrim" aria-label="Close the session list" tabindex="-1"></button>
+<main id="stage">
+  <header id="bar">
+    <button type="button" class="icon" id="side-open" aria-label="Show the session list" aria-controls="sidebar">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14"/></svg></button>
+    <div id="head"></div>
+    <div id="acts"></div>
+    <button type="button" class="icon" id="panel-open" aria-label="Side panel: files, preview and diff" title="Files, preview and diff" aria-controls="panel" aria-expanded="false" hidden>
+      <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="4" width="14" height="12" rx="2"/><path d="M12 4v12"/></svg></button>
+  </header>
+  <div id="body"></div>
+  <form id="box" hidden>
+    <div id="box-in">
+      <textarea id="prompt" rows="2" placeholder="Write your prompt here. Enter to send, Shift+Enter for a new line" aria-label="Prompt for this session"></textarea>
+      <div class="box-acts">
+        <button type="button" class="icon" id="attach" aria-label="Add an image" title="Add an image">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m16 9-6.2 6.2a3.5 3.5 0 0 1-5-5L11.5 3.6a2.3 2.3 0 0 1 3.3 3.3l-6.6 6.5a1.1 1.1 0 0 1-1.6-1.6L12 6.5"/></svg></button>
+        <button type="submit" class="icon send" id="send" aria-label="Send" title="Send (Enter)">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 16V4m-5 5 5-5 5 5"/></svg></button>
+      </div>
+    </div>
+    <input type="file" id="file" accept="image/png,image/jpeg,image/gif,image/webp" hidden>
+  </form>
+  <footer id="strip"><span id="context" title="How full Claude's context is" hidden>context <b id="ctx"></b></span><span id="figures"></span><span id="mode"></span><span id="alert"></span><span id="say" role="status">{{ notice or '' }}</span>
+    <button type="button" id="copy" class="lnk" hidden>Copy path</button>
+    <button type="button" id="box-toggle" class="lnk" aria-controls="box" hidden>Type in the terminal</button></footer>
+</main>
+<button type="button" id="panel-scrim" aria-label="Close the side panel" tabindex="-1"></button>
+<aside id="panel" aria-label="Side panel" hidden>
+  <div class="tabs">
+    <div role="tablist" aria-label="Side panel">
+      <button type="button" role="tab" id="tab-shown" aria-controls="pane-shown">Shown</button>
+      <button type="button" role="tab" id="tab-preview" aria-controls="pane-preview">Preview</button>
+      <button type="button" role="tab" id="tab-diff" aria-controls="pane-diff">Diff</button>
+    </div>
+    <button type="button" class="icon" id="panel-close" aria-label="Close the side panel">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"/></svg></button>
+  </div>
+  <div class="pane" role="tabpanel" id="pane-shown" aria-labelledby="tab-shown">
+    <div id="files"></div>
+    <div id="viewer" hidden>
+      <div class="view-bar"><button type="button" class="lnk" id="view-back">&lsaquo; All files</button><p class="name" id="view-name"></p>
+        <a class="lnk" id="view-open" target="_blank" rel="noopener">Open</a><button type="button" class="lnk" id="view-copy">Copy path</button></div>
+      <div class="view-body" id="view-body"></div>
+    </div>
+  </div>
+  <div class="pane" role="tabpanel" id="pane-preview" aria-labelledby="tab-preview" hidden>
+    <div class="view-bar" id="page-bar" hidden><button type="button" class="lnk" id="page-back">&lsaquo; All pages</button><p class="name" id="page-name"></p>
+      <button type="button" class="lnk" id="page-reload">Reload</button><a class="lnk" id="page-open" target="_blank" rel="noopener">Open in a new tab</a></div>
+    <div class="view-body" id="page-body"></div>
+  </div>
+  <div class="pane" role="tabpanel" id="pane-diff" aria-labelledby="tab-diff" hidden>
+    <div class="view-bar"><p class="name">Changes in this session</p>
+      <button type="button" class="lnk" id="diff-reload">Refresh</button><a class="lnk" id="diff-open" target="_blank" rel="noopener">Open in a new tab</a></div>
+    <div class="view-body" id="diff-body"></div>
+  </div>
+</aside>
+<dialog id="start" aria-labelledby="start-h">
+  <form method="dialog" id="start-form">
+    <h2 id="start-h">New session</h2>
+    <fieldset class="with"{% if not others %} hidden{% endif %}><legend>Start with</legend>
+      <label><input type="radio" name="provider" value="claude" checked> Claude</label>{% if others %}
+      <label><input type="radio" name="provider" value="gemini" disabled> Gemini <small data-why="gemini"></small></label>
+      <label><input type="radio" name="provider" value="local" disabled> Local model <small data-why="local"></small></label>{% endif %}</fieldset>
+    <p class="dlg-hint" id="n-hint" hidden></p>
+    <fieldset id="n-where"><legend class="sr">Where</legend>
+      <label><input type="radio" name="mode" value="existing" checked> Existing project</label>
+      <label><input type="radio" name="mode" value="project"> New project</label></fieldset>
+    <div data-mode="existing">
+      <label>Project<select id="n-project"></select></label>
+      <label>First message <small>optional</small><textarea id="n-message" name="first-message" rows="2"></textarea></label>
+      <label id="n-named">Window name <small>optional</small><input id="n-window" name="window" autocomplete="off" pattern="[A-Za-z0-9][A-Za-z0-9_\-]{0,40}" title="Letters, numbers, - and _"></label>
+    </div>
+    <div data-mode="project" hidden>
+      <label>Project name<input id="n-name" name="new-project" autocomplete="off"></label>
+      <label>What it is <small>optional</small><input id="n-about" name="about-project" autocomplete="off"></label>
+    </div>
+    <p class="err" id="n-err" role="alert"></p>
+    <div class="dlg-acts"><button type="button" class="btn" id="n-cancel">Cancel</button><button type="submit" class="btn primary">Start</button></div>
+  </form>
+</dialog>
+{% if others %}<dialog id="continue" aria-labelledby="continue-h">
+  <form method="dialog">
+    <h2 id="continue-h">Continue with&hellip;</h2>
+    <fieldset class="with"><legend class="sr">Continue with</legend>
+      <label><input type="radio" name="cprov" value="gemini" disabled> Gemini <small data-why="gemini"></small></label>
+      <label><input type="radio" name="cprov" value="local" disabled> Local model <small data-why="local"></small></label></fieldset>
+    <p class="dlg-hint">Starts a new session in this folder with a note: your last prompts, Claude&rsquo;s last answer and the git state. Claude is not asked.</p>
+    <p class="dlg-hint" id="c-google" hidden>The note goes to Google.</p>
+    <p class="dlg-hint" id="c-live" hidden>Claude is still open here. Two sessions would share this folder.</p>
+    <p class="err" id="c-err" role="alert"></p>
+    <div class="dlg-acts"><button type="button" class="btn" id="c-cancel">Cancel</button>
+      <span class="dlg-acts" id="c-live-acts" hidden><button type="button" class="btn" id="c-end" data-go>End Claude and continue</button><button type="button" class="btn primary" id="c-alongside" data-go>Continue alongside</button></span>
+      <span id="c-one"><button type="button" class="btn primary" id="c-go" data-go>Continue</button></span></div>
+  </form>
+</dialog>{% endif %}
+<script src="/static/input-line.js"></script>
+{% if bots %}<script src="/static/bot-log.js"></script>
+{% endif %}<script src="/static/workspace.js"></script>
+<script src="/static/panel.js"></script>
+<script src="/static/term-links.js"></script>
+</body>
+</html>

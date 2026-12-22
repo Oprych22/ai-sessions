@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Projects on {{ hostname }}</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Reddit+Sans:wght@400;500;600;700&family=Sometype+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --page:#EEF0EC; --row:#FFFFFF; --row-ended:#F6F7F4; --ink:#1F2422; --muted:#5F6866; --rule:#D5DAD4; --rule-strong:#B9C0BB;
+  --brass:#8C7A4E; --primary:#2F3836; --primary-ink:#FFFFFF; --end:#A8423C;
+  --lamp-work:#E09B2D; --lamp-wait:#4F9E68; --lamp-shell:#4C84B8; --lamp-off:#C3C8C4;
+  --mono:"Sometype Mono",ui-monospace,"DejaVu Sans Mono",monospace; --sans:"Reddit Sans",system-ui,sans-serif;
+  --gutter:clamp(1rem,5vw,6rem);
+}
+*{box-sizing:border-box}
+html{background:var(--page)}
+@media (min-width:1600px){html{font-size:112.5%}}
+@media (min-width:1900px){html{font-size:125%}}
+body{margin:0;font:0.9375rem/1.45 var(--sans);color:var(--ink);background:var(--page);min-height:100vh}
+a{color:inherit}
+.wrap{width:min(100% - 2 * var(--gutter),100rem);margin:0 auto;padding-bottom:60px}
+header.plate{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px 28px;padding:22px 0 14px;border-bottom:1px solid var(--rule-strong)}
+header h1{font:600 1.25rem/1.2 var(--sans);margin:0}
+header h1 small{font:500 0.8125rem var(--mono);color:var(--muted);margin-left:10px}
+nav.pages{display:flex;flex-wrap:wrap;gap:4px;font:500 0.8125rem var(--mono);margin-left:auto}
+nav.pages a{padding:7px 10px;border:1px solid var(--rule-strong);border-radius:4px;text-decoration:none;color:var(--muted);background:var(--row)}
+nav.pages a[aria-current]{color:var(--primary-ink);background:var(--primary);border-color:var(--primary)}
+.read{margin:14px 0 0;font-size:0.8125rem;color:var(--muted)}
+section.block{margin-top:26px}
+section.block h2,details.fold summary{display:flex;align-items:center;gap:12px;margin:0 0 8px;font:500 0.75rem/1 var(--mono);letter-spacing:.06em;color:var(--muted)}
+section.block h2::after{content:"";flex:1;height:1px;background:var(--rule)}
+ol.rows{list-style:none;margin:0;padding:0;border:1px solid var(--rule);border-radius:4px;background:var(--row)}
+ol.rows li{display:grid;grid-template-columns:14px minmax(9rem,14rem) minmax(0,1fr) minmax(14rem,26rem);gap:4px 14px;align-items:baseline;padding:10px 14px;border-top:1px solid var(--rule)}
+ol.rows li:first-child{border-top:0}
+.lamp{width:10px;height:10px;border-radius:50%;background:var(--lamp-off);align-self:start;margin-top:.3em}
+.me .lamp{background:var(--lamp-wait);box-shadow:0 0 0 3px #4F9E6833}
+.others .lamp{background:var(--lamp-shell)}
+.todo .lamp{background:var(--lamp-work)}
+.unmarked .lamp{background:transparent;border:1.5px dashed var(--rule-strong)}
+.name{font-weight:600;overflow-wrap:anywhere}
+.name a{text-decoration:none}
+.name a:hover{text-decoration:underline}
+.text{max-width:70ch}
+.text .none{color:var(--muted);font-style:italic}
+.me .text{font-weight:500}
+.facts{font-size:0.8125rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.facts span{display:block}
+.facts .subject{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.flag{color:var(--end);font-weight:600}
+.fold-line{margin-top:34px;border-top:1px solid var(--rule-strong)}
+.folds{display:grid;gap:12px;margin-top:16px}
+details.fold summary{cursor:pointer;list-style:none;padding:8px 0;font-size:0.8125rem;color:var(--ink)}
+details.fold summary::-webkit-details-marker{display:none}
+details.fold summary::before{content:"\25B8";color:var(--muted)}
+details.fold[open] summary::before{content:"\25BE"}
+details.fold ol.rows li{background:var(--row-ended)}
+.empty{margin:30px 0;color:var(--muted)}
+a:focus-visible,summary:focus-visible{outline:3px solid #4C84B8;outline-offset:2px}
+@media (max-width:860px){
+  nav.pages{margin-left:0}
+  ol.rows li{grid-template-columns:14px minmax(0,1fr)}
+  .text,.facts{grid-column:2}
+  .facts span{display:inline}
+  .facts span + span::before{content:" · "}
+  .facts .subject{white-space:normal}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="plate">
+  <h1>Projects <small>{{ hostname }}</small></h1>
+  <nav class="pages" aria-label="Pages"><a href="/">Sessions</a><a href="/board">Board</a><a href="/usage">Usage</a><a href="/status" aria-current="page">Projects</a>{% if phone %}<a href="/phone">Phone</a>{% endif %}<a href="/paste">Paste</a></nav>
+</header>
+<p class="read">Every folder in ~/code by the <code>Status:</code> line in its README. Read {{ data.read_at | safe_when }}; folders and git are re-read once a minute.</p>
+
+{% macro row(r, key) %}
+<li class="{{ key }}">
+  <span class="lamp" aria-hidden="true"></span>
+  <span class="name">{% if r.last_session %}<a href="/?s={{ r.last_session.id | urlencode }}" title="Last session: {{ r.last_session.title }}">{{ r.name }}</a>{% else %}{{ r.name }}{% endif %}</span>
+  <span class="text">{% if r.text %}{{ r.text }}{% elif r.status %}{{ r.status | capitalize }}{% else %}<span class="none">No status line</span>{% endif %}</span>
+  <span class="facts">
+    {% if r.flag %}<span class="flag">⚠ {{ r.flag }}</span>{% endif %}
+    {% if r.marked_at %}<span>marked {{ r.marked_at | day }}{% if r.marked_from == "uncommitted" %}, not committed{% endif %}{% if r.branch %}, on branch {{ r.branch }}{% endif %}</span>{% endif %}
+    {% if r.git is none %}<span>Not a git repo</span>
+    {% else %}
+      {% if r.git.last_commit_at %}<span class="subject" title="{{ r.git.last_subject }}">last commit {{ r.git.last_commit_at | day }}: {{ r.git.last_subject }}</span>{% else %}<span>No commits yet</span>{% endif %}
+      {% if r.git.unmerged %}<span>{{ r.git.unmerged | length }} unmerged branch{{ "es" if r.git.unmerged | length > 1 }}: {{ r.git.unmerged | join(", ") }}</span>{% endif %}
+      {% if r.git.dirty %}<span>{{ r.git.dirty }} file{{ "s" if r.git.dirty > 1 }} uncommitted</span>{% endif %}
+      {% if r.git.worktrees %}<span>{{ r.git.worktrees | length }} other worktree{{ "s" if r.git.worktrees | length > 1 }}: {{ r.git.worktrees | join(", ") }}</span>{% endif %}
+    {% endif %}
+    {% if r.last_session %}<span>last session {{ r.last_session.last_active | safe_when }}</span>{% endif %}
+  </span>
+</li>
+{% endmacro %}
+
+{% set open_groups = data.groups | rejectattr("fold") | selectattr("rows") | list %}
+{% set folded = data.groups | selectattr("fold") | list %}
+{% for g in open_groups %}
+<section class="block" aria-labelledby="g-{{ g.key }}">
+  <h2 id="g-{{ g.key }}">{{ g.title }} ({{ g.rows | length }})</h2>
+  <ol class="rows">{% for r in g.rows %}{{ row(r, g.key) }}{% endfor %}</ol>
+</section>
+{% endfor %}
+{% if not open_groups and not (folded | selectattr("rows") | list) %}<p class="empty">No project folders found in ~/code.</p>{% endif %}
+
+<div class="fold-line"></div>
+<div class="folds">
+{% for g in folded %}
+<details class="fold">
+  <summary>{{ g.title }} ({{ g.rows | length }})</summary>
+  {% if g.rows %}<ol class="rows">{% for r in g.rows %}{{ row(r, g.key) }}{% endfor %}</ol>{% endif %}
+</details>
+{% endfor %}
+</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,28 @@
+{# Plan usage strip, shared by the board and the usage page. `limits` from limits.read(). #}
+<style>
+.limits{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px;margin-top:14px}
+.limit{background:var(--row);border:1px solid var(--rule);border-radius:4px;padding:10px 14px}
+.limit .top{display:flex;align-items:baseline;gap:8px}
+.limit .label{font-weight:600;font-size:14px}
+.limit .sub{font:12px var(--mono);color:var(--muted)}
+.limit .num{margin-left:auto;font:600 20px/1 var(--sans);font-variant-numeric:tabular-nums}
+.limit .gauge{height:6px;background:var(--rule);border-radius:3px;margin:8px 0 6px;overflow:hidden}
+.limit .gauge i{display:block;height:100%;background:var(--brass);border-radius:3px}
+.limit.high .gauge i{background:var(--end)}
+.limit .when{font:12px var(--mono);color:var(--muted)}
+.limits-note{grid-column:1/-1;margin:0;font:12px var(--mono);color:var(--muted)}
+</style>
+<div class="limits" aria-label="Plan usage">
+{% if limits %}
+  {% for w in limits.windows %}
+  <div class="limit{% if w.pct >= 80 %} high{% endif %}">
+    <div class="top"><span class="label">{{ w.label }}</span><span class="sub">{{ w.sub }}</span><span class="num">{{ '%.0f' % w.pct }}%</span></div>
+    <div class="gauge" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ '%.0f' % w.pct }}" aria-label="{{ w.label }} used"><i style="width:{{ [w.pct, 100] | min }}%"></i></div>
+    <div class="when">{% if w.resets %}resets {{ w.resets }}{% else %}reset since, not used yet{% endif %}</div>
+  </div>
+  {% endfor %}
+  <p class="limits-note">Plan usage as of {{ limits.at | when }} (last Claude Code reply on this server). Fable's own weekly cap is only in <code>/usage</code>.</p>
+{% else %}
+  <p class="limits-note">Plan usage appears here after the next Claude Code reply on this server (status line not seen yet).</p>
+{% endif %}
+</div>

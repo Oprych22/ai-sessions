@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paste an image on {{ hostname }}</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Reddit+Sans:wght@400;500;600;700&family=Sometype+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --page:#EEF0EC; --row:#FFFFFF; --row-ended:#F6F7F4; --ink:#1F2422; --muted:#5F6866; --rule:#D5DAD4; --rule-strong:#B9C0BB;
+  --brass:#8C7A4E; --brass-light:#B9A77A; --primary:#2F3836; --primary-ink:#FFFFFF; --end:#A8423C;
+  --mono:"Sometype Mono",ui-monospace,"DejaVu Sans Mono",monospace; --sans:"Reddit Sans",system-ui,sans-serif;
+  --gutter:16px;
+}
+*{box-sizing:border-box}
+html{background:var(--page)}
+body{margin:0;font:15px/1.45 var(--sans);color:var(--ink);background:var(--page);min-height:100vh}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 var(--gutter) 60px}
+header.plate{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px 28px;padding:22px 0 14px;border-bottom:1px solid var(--rule-strong)}
+header h1{font:600 20px/1.2 var(--sans);margin:0}
+header h1 small{font:500 13px var(--mono);color:var(--muted);margin-left:10px}
+nav.pages{display:flex;flex-wrap:wrap;gap:4px;font:500 13px var(--mono);margin-left:auto}
+nav.pages a{padding:7px 10px;border:1px solid var(--rule-strong);border-radius:4px;text-decoration:none;color:var(--muted);background:var(--row)}
+nav.pages a[aria-current]{color:var(--primary-ink);background:var(--primary);border-color:var(--primary)}
+.zone{margin-top:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:190px;padding:24px;
+  background:var(--row);border:2px dashed var(--rule-strong);border-radius:6px;text-align:center;cursor:pointer}
+.zone:focus-visible{outline:3px solid #4C84B8;outline-offset:2px}
+.zone.over{border-color:var(--brass);background:#FBF8F1}
+.zone.busy{opacity:.6}
+.zone .lead{font-weight:600;font-size:18px;margin:0}
+.zone .sub{font:12px var(--mono);color:var(--muted);margin:0}
+.zone kbd{font:600 12px var(--mono);padding:2px 6px;border:1px solid var(--rule-strong);border-bottom-width:2px;border-radius:3px;background:var(--row-ended)}
+button,.choose{font:600 14px var(--sans);padding:9px 14px;border-radius:4px;border:1px solid var(--primary);background:var(--primary);color:var(--primary-ink);cursor:pointer}
+button.ghost{background:var(--row);color:var(--ink);border-color:var(--rule-strong)}
+button:focus-visible,.choose:focus-within{outline:3px solid #4C84B8;outline-offset:2px}
+.choose input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.notice{margin:12px 0 0;padding:10px 12px;background:var(--row);color:var(--ink);border:1px solid var(--rule-strong);border-left:4px solid var(--brass);border-radius:4px;font-size:14px}
+.notice.error{border-left-color:var(--end)}
+section.block{margin-top:26px}
+section.block h2{display:flex;align-items:center;gap:12px;margin:0 0 10px;font:500 12px/1 var(--mono);letter-spacing:.06em;color:var(--muted)}
+section.block h2::after{content:"";flex:1;height:1px;background:var(--rule)}
+ul.shots{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+ul.shots li{display:grid;grid-template-columns:120px 1fr auto;gap:12px;align-items:center;background:var(--row);border:1px solid var(--rule);border-radius:4px;padding:8px}
+ul.shots li.new{border-color:var(--brass);border-left-width:4px}
+ul.shots a.thumb{display:flex;align-items:center;justify-content:center;width:120px;height:80px;background:var(--row-ended);border-radius:3px;overflow:hidden}
+ul.shots img{max-width:120px;max-height:80px;display:block}
+ul.shots input{width:100%;font:13px var(--mono);color:var(--ink);padding:8px;border:1px solid var(--rule);border-radius:3px;background:var(--row-ended)}
+.empty{font-size:14px;color:var(--muted)}
+footer{margin-top:40px;font:12px var(--mono);color:var(--muted)}
+footer code{color:var(--ink)}
+a:focus-visible{outline:3px solid #4C84B8;outline-offset:2px}
+@media (max-width:760px){
+  nav.pages{margin-left:0}
+  ul.shots li{grid-template-columns:72px 1fr}
+  ul.shots a.thumb{width:72px;height:56px}
+  ul.shots img{max-width:72px;max-height:56px}
+  ul.shots li button{grid-column:1 / -1}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="plate">
+  <h1>Paste an image <small>{{ hostname }}</small></h1>
+  <nav class="pages" aria-label="Pages"><a href="/">Sessions</a><a href="/board">Board</a><a href="/usage">Usage</a><a href="/status">Projects</a>{% if phone %}<a href="/phone">Phone</a>{% endif %}<a href="/paste" aria-current="page">Paste</a></nav>
+</header>
+
+<div class="zone" id="zone" tabindex="0" role="button" aria-describedby="zone-sub">
+  <p class="lead">Paste with <kbd>Ctrl</kbd>+<kbd>V</kbd>, drop an image, or choose one</p>
+  <label class="choose">Choose image<input type="file" id="file" accept="image/*"></label>
+  <p class="sub" id="zone-sub">PNG, JPEG, GIF or WebP, up to 10 MB. Saved in {{ folder }} and kept 30 days.</p>
+</div>
+<p class="notice" id="notice" role="status" hidden></p>
+
+<section class="block">
+  <h2>RECENT</h2>
+  <ul class="shots" id="shots">
+    {% for r in recent %}
+    <li><a class="thumb" href="/paste/img/{{ r.name }}" target="_blank" rel="noopener"><img src="/paste/img/{{ r.name }}" alt="{{ r.name }}" loading="lazy"></a>
+      <input type="text" readonly value="{{ r.path }}" aria-label="Path of {{ r.name }}"><button type="button" class="ghost copy">Copy</button></li>
+    {% endfor %}
+  </ul>
+  {% if not recent %}<p class="empty" id="empty">Nothing pasted yet.</p>{% endif %}
+</section>
+
+<footer>Give Claude the path, for example: <code>look at {{ folder }}/…png</code></footer>
+</div>
+<script>
+(function(){
+  var zone=document.getElementById('zone'), file=document.getElementById('file'), notice=document.getElementById('notice'), shots=document.getElementById('shots');
+  function say(msg, err){ notice.textContent=msg; notice.className='notice'+(err?' error':''); notice.hidden=false; }
+  function copy(input, btn){
+    function done(){ btn.textContent='Copied'; setTimeout(function(){ btn.textContent='Copy'; },2000); }
+    if(navigator.clipboard && window.isSecureContext){ navigator.clipboard.writeText(input.value).then(done, fallback); } else fallback();
+    function fallback(){ input.focus(); input.select(); var ok=false; try{ ok=document.execCommand('copy'); }catch(e){} if(ok) done(); else say('The path is selected: press Ctrl+C (or long-press, Copy) to copy it.', true); }
+  }
+  function row(name, path){
+    var li=document.createElement('li'); li.className='new';
+    var a=document.createElement('a'); a.className='thumb'; a.href='/paste/img/'+encodeURIComponent(name); a.target='_blank'; a.rel='noopener';
+    var img=document.createElement('img'); img.src=a.href; img.alt=name; a.appendChild(img);
+    var input=document.createElement('input'); input.type='text'; input.readOnly=true; input.value=path; input.setAttribute('aria-label','Path of '+name);
+    var btn=document.createElement('button'); btn.type='button'; btn.className='ghost copy'; btn.textContent='Copy';
+    li.appendChild(a); li.appendChild(input); li.appendChild(btn);
+    var old=shots.querySelector('li.new'); if(old) old.classList.remove('new');
+    shots.insertBefore(li, shots.firstChild);
+    var empty=document.getElementById('empty'); if(empty) empty.remove();
+    return {input:input, btn:btn};
+  }
+  function upload(blob){
+    if(!blob) return;
+    if(blob.size>10*1024*1024){ say('That image is over 10 MB.', true); return; }
+    zone.classList.add('busy'); say('Uploading…');
+    fetch('/api/paste',{method:'POST', body:blob, headers:{'Content-Type': blob.type||'application/octet-stream'}})
+      .then(function(r){ return r.json().catch(function(){ return {error:'HTTP '+r.status}; }).then(function(j){ return {ok:r.ok, j:j}; }); })
+      .then(function(res){
+        if(!res.ok){ say('Could not save it: '+(res.j.error||'unknown error'), true); return; }
+        var r=row(res.j.name, res.j.path); say('Saved '+res.j.path+'. Copy the path into Claude.');
+        copy(r.input, r.btn);
+      })
+      .catch(function(){ say('Could not reach the board.', true); })
+      .finally(function(){ zone.classList.remove('busy'); file.value=''; });
+  }
+  shots.addEventListener('click', function(e){
+    var b=e.target.closest('button.copy'); if(b) copy(b.parentNode.querySelector('input'), b);
+  });
+  document.addEventListener('paste', function(e){
+    var items=(e.clipboardData&&e.clipboardData.items)||[];
+    for(var i=0;i<items.length;i++){ if(items[i].kind==='file' && items[i].type.indexOf('image/')===0){ e.preventDefault(); upload(items[i].getAsFile()); return; } }
+    say('There is no image on the clipboard.', true);
+  });
+  zone.addEventListener('click', function(e){ if(e.target===zone || e.target.closest('p')) file.click(); });
+  zone.addEventListener('keydown', function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); file.click(); } });
+  file.addEventListener('change', function(){ upload(file.files[0]); });
+  // Drops anywhere on the page upload, so a near miss never makes the browser open the image and leave /paste.
+  ['dragenter','dragover'].forEach(function(t){ document.addEventListener(t, function(e){ e.preventDefault(); zone.classList.add('over'); }); });
+  document.addEventListener('dragleave', function(e){ if(!e.relatedTarget) zone.classList.remove('over'); });
+  document.addEventListener('drop', function(e){ e.preventDefault(); zone.classList.remove('over'); var f=e.dataTransfer&&e.dataTransfer.files[0]; if(f) upload(f); });
+})();
+</script>
+</body>
+</html>

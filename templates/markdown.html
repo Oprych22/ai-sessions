@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en" data-theme="{{ theme }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ name }}</title>
+<style>
+/* colours from static/workspace.css; this page is sandboxed and cannot load it */
+:root{--page:#24282A;--raise:#2E3336;--line:#3A4043;--ink:#E7E9E6;--muted:#A3ABAB;--link:#78ABDA;color-scheme:dark}
+[data-theme=light]{--page:#F7F8F6;--raise:#FFFFFF;--line:#CDD3CD;--ink:#1F2422;--muted:#59625F;--link:#2F6596;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;padding:20px clamp(16px,5vw,40px) 48px;background:var(--page);color:var(--ink);font:15px/1.55 "Reddit Sans",system-ui,sans-serif;overflow-wrap:anywhere}
+body>*{max-width:75ch}
+h1,h2,h3,h4,h5,h6{line-height:1.25;font-weight:600;margin:1.6em 0 .5em}
+h1{font-size:24px} h2{font-size:19px} h3{font-size:16px} h4,h5,h6{font-size:15px}
+body>:first-child{margin-top:0}
+p,ul,ol,pre,table,blockquote{margin:0 0 1em}
+ul,ol{padding-left:1.5em} li>p{margin-bottom:.4em}
+a[href]{color:var(--link)}
+code{font:500 .88em "Sometype Mono",ui-monospace,"DejaVu Sans Mono",monospace;background:var(--raise);padding:.1em .3em;border-radius:4px}
+pre,table{display:block;max-width:100%;width:fit-content;overflow-x:auto;overflow-wrap:normal}
+pre{width:auto;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--raise);line-height:1.45}
+pre code{padding:0;background:none;white-space:pre}
+table{border-collapse:collapse;font-size:14px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top;min-width:6ch}
+th{background:var(--raise);font-weight:600}
+blockquote{margin-left:0;padding-left:14px;border-left:3px solid var(--line);color:var(--muted)}
+img{max-width:100%}
+hr{border:0;border-top:1px solid var(--line);margin:1.6em 0}
+:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+</style>
+</head>
+<body>
+{{ body | safe }}
+</body>
+</html>

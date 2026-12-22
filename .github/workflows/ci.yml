@@ -1,0 +1,26 @@
+name: tests
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install what the board needs (no Claude Code)
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q tmux
+          pip install "jinja2>=3.1" "markdown-it-py>=3"
+      - name: Python tests (they also run the JavaScript tests through node)
+        run: python -m unittest discover -s tests -v
+      - name: JavaScript tests
+        run: node --test tests/input_line.cjs tests/term_links.cjs
