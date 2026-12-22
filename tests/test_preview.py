@@ -1,6 +1,7 @@
 """preview.py against fixture registers shaped like the real sites.yaml and SERVICES.md; no real files."""
 
 import http.server
+import importlib.util
 import os
 import sys
 import tempfile
@@ -14,6 +15,8 @@ sys.path.insert(0, str(ROOT))
 
 import board  # noqa: E402
 import preview  # noqa: E402
+
+HAS_YAML = importlib.util.find_spec("yaml") is not None  # optional: only for reading a sites.yaml
 
 _ENV = mock.patch.dict(os.environ, {"PUBLIC_URL": "http://192.0.2.80:8101", "PORT": "8101"})  # the fixtures' host
 
@@ -75,6 +78,7 @@ class PreviewTests(unittest.TestCase):
     def known(self, folder):
         return preview.known(folder, self.sites, self.services)
 
+    @unittest.skipUnless(HAS_YAML, "PyYAML is not installed")
     def test_known_from_sites_repo_match(self):
         links = [l for l in self.known("/srv/user/code/bakery-site") if l["source"] == "sites"]
         self.assertEqual([l["url"] for l in links], ["https://bakery.example.com/"])  # link beats url
@@ -127,6 +131,7 @@ class PreviewTests(unittest.TestCase):
         urls = [l["url"] for l in self.known("/x/claude-sessions")]
         self.assertEqual(urls, ["http://192.0.2.80:8200/"])
 
+    @unittest.skipUnless(HAS_YAML, "PyYAML is not installed")
     def test_sites_loopback_url_rewritten_to_lan(self):
         self.sites.write_text(SITES + "  - name: Local\n    url: http://127.0.0.1:8093/\n"
                               "    repo: https://github.com/example-user/bakery-site\n")

@@ -159,7 +159,7 @@ make test-js   # only the JavaScript tests
 python3 scripts/demo_home.py --help   # a made-up home to run a demo board on
 ```
 
-The tests need neither Claude Code nor a network. CI runs them on every push.
+The tests need neither Claude Code nor a network. Two of them need PyYAML and are skipped without it. CI runs them on every push.
 
 The server is the Python standard library (`http.server`, `sqlite3`) with Jinja2 templates. The pages are plain
 JavaScript with no build step. The data is a small SQLite file in `data/`.
